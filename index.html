@@ -152,22 +152,38 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 
 <div class="modal hidden" id="rulesModal">
   <div class="card">
-    <h2>How to play</h2>
-    <p>Everything is normal chess (checkmate wins, castling and en passant work, pawns that reach the end become queens) with one twist:</p>
-    <p><b>Each turn, you either make a normal move OR use one piece's skill.</b></p>
-    <h3>⚡ Energy</h3>
-    <p>You gain 1 energy at the start of each of your turns (max 6). Skills cost energy. Saving up is part of the strategy.</p>
-    <h3>Skills</h3>
-    <div id="skillList"></div>
-    <h3>👻 Invisibility rules</h3>
+    <h2>♞ Skill Chess: What's Different</h2>
+    <p><b>It's regular chess, plus superpowers.</b> All the normal rules apply: same pieces and moves, castling, en passant, and checkmate still wins. Pawns that reach the end always become queens.</p>
+    <p><b>The big difference: on each turn you choose ONE of these:</b></p>
     <ul>
-      <li>Your opponent can't see an invisible piece. You see it as a faded ghost.</li>
-      <li><b>Ambush:</b> if an enemy piece moves onto or through an invisible piece's square, the enemy piece is destroyed. (A king just bounces back.) The hidden piece is revealed.</li>
-      <li><b>Blocked:</b> if a move would put your own king in check from a piece you couldn't see, the move is cancelled, the hidden piece is revealed, and your turn ends.</li>
-      <li>An invisible piece is revealed when it captures or gives check.</li>
+      <li>make a normal chess move, <b>or</b></li>
+      <li>use one of your pieces' special skills.</li>
     </ul>
-    <h3>Statuses</h3>
-    <p>🛡 Shielded &nbsp; 🕸 Ensnared &nbsp; ❄ Frozen &nbsp; 👻 Invisible</p>
+    <p>You can't do both on the same turn.</p>
+    <h3>⚡ Energy</h3>
+    <ul>
+      <li>You get <b>+1 energy at the start of every turn</b>.</li>
+      <li>You can store up to <b>6</b>. Anything over 6 is wasted, so don't sit on a full bar.</li>
+      <li>Skills cost 2–4 energy, so you'll get to use one every few turns.</li>
+      <li>Saving up is a strategy. With 4 stored, you can threaten an Invisibility or a Swap at any time, and your opponent has to worry about it.</li>
+    </ul>
+    <h3>The 6 skills</h3>
+    <p class="muted">Tap any of your pieces to see its skill, then tap <b>Use</b>. The squares you can target glow purple.</p>
+    <div id="skillList"></div>
+    <p>You'll see these icons on pieces: 🛡 shielded, 🕸 ensnared, ❄ frozen, 👻 invisible.</p>
+    <h3>👻 How invisibility works</h3>
+    <ul>
+      <li>You see your invisible piece as a faded ghost. Your opponent sees an empty square.</li>
+      <li><b>Ambush!</b> If an enemy piece moves onto or through your invisible piece's square, the enemy piece is destroyed. A king can't be destroyed this way; it just bounces back.</li>
+      <li><b>Blocked!</b> If your opponent's move would put their own king in check from a piece they couldn't see, the move is cancelled and they lose their turn.</li>
+      <li>An invisible piece shows itself as soon as it captures something or gives check.</li>
+    </ul>
+    <h3>💡 Pro tips</h3>
+    <ul>
+      <li><b>Skills can get you out of check.</b> If a rook has your king in check, Royal Decree can freeze it, or Ensnare can trap it.</li>
+      <li><b>Watch your opponent's energy bar.</b> If they have 4 or more, any of their pieces could suddenly swap or vanish.</li>
+      <li><b>Catapult + Swap</b> can bring an attack out of nowhere. Count your opponent's energy before you leave something undefended.</li>
+    </ul>
     <button class="primary" id="btnCloseRules" style="width:100%;margin-top:8px">Got it</button>
   </div>
 </div>
@@ -181,12 +197,12 @@ const PN = {p:'Pawn',n:'Knight',b:'Bishop',r:'Rook',q:'Queen',k:'King'};
 const CN = {w:'White',b:'Black'};
 const GLYPH = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 const SKILLS = {
-  p:{name:'Shield Wall',cost:2,desc:"This pawn and any of your pawns directly beside it can't be captured on your opponent's next turn.",self:true},
-  n:{name:'Ensnare',cost:3,desc:"Pick an enemy piece (not the king) a knight's jump away. For its next 2 turns it can only move 1 square and can't use skills. An ensnared knight can't move at all."},
-  b:{name:'Invisibility',cost:4,desc:"Make one of your pieces (not the king) within 2 squares of this bishop invisible to your opponent for their next 2 turns. The bishop can target itself."},
-  r:{name:'Catapult',cost:3,desc:"Launch your pawn that is directly in front of this rook 2 to 4 squares forward, flying over anything. It must land on an empty square and can't land on the last row."},
-  q:{name:'Swap',cost:4,desc:"Trade places with any of your pieces. A pawn can't end up on the first or last row."},
-  k:{name:'Royal Decree',cost:3,desc:"Freeze an enemy piece (not the king) within 2 squares of your king. It can't move or use skills on its next turn."}
+  p:{name:'Shield Wall',cost:2,desc:"This pawn and your pawns right beside it can't be captured on your opponent's next turn.",self:true},
+  n:{name:'Ensnare',cost:3,desc:"Pick an enemy piece a knight's jump away (not the king). For its next 2 turns it can move only 1 square and can't use its skill. An ensnared knight can't move at all."},
+  b:{name:'Invisibility',cost:4,desc:"Make one of your pieces within 2 squares (or the bishop itself) invisible to your opponent for their next 2 turns. Kings can't go invisible."},
+  r:{name:'Catapult',cost:3,desc:"If your pawn is directly in front of the rook, launch it 2–4 squares forward, flying over anything in the way. It has to land on an empty square and can't land on the last row."},
+  q:{name:'Swap',cost:4,desc:"Trade places with any of your pieces, anywhere on the board. (A pawn can't end up on the first or last row.)"},
+  k:{name:'Royal Decree',cost:3,desc:"Freeze an enemy piece (not the king) within 2 squares of your king. It can't move or use its skill on its next turn."}
 };
 const NJ = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
 const DB = [[1,1],[1,-1],[-1,1],[-1,-1]], DR = [[1,0],[-1,0],[0,1],[0,-1]];
