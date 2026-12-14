@@ -46,7 +46,7 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 .pips{display:flex;gap:4px;align-items:center}
 .pip{width:14px;height:14px;border-radius:50%;background:#333a47;border:1px solid #444c5c}
 .pip.on{background:var(--energy);border-color:#ffe28a;box-shadow:0 0 6px #ffcc3388}
-.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;user-select:none;touch-action:manipulation;border:7px solid #3d2a19;box-shadow:0 0 0 2px #b8860b,0 8px 28px #000c;background:#3d2a19}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;user-select:none;touch-action:none;border:7px solid #3d2a19;box-shadow:0 0 0 2px #b8860b,0 8px 28px #000c;background:#3d2a19}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;aspect-ratio:1/1;overflow:hidden}
 .sq.l{background:radial-gradient(circle at 30% 30%,#efe0bb,#dcc596)}.sq.d{background:radial-gradient(circle at 30% 30%,#8b6845,#6e4f31)}
 .sq.last::before{content:"";position:absolute;inset:0;background:#ffd23f80;box-shadow:inset 0 0 0 3px #ffb800}
@@ -766,7 +766,7 @@ function render(){
     if(snaps){}
     else if(targetId && ultTarget===null && curOpt() && curOpt().targets.includes(s)){ const t=document.createElement('div'); t.className='tgt'; d.appendChild(t); }
     else if(!targetId && moveTo.has(s)){ const t=document.createElement('div'); t.className = (view[s]||moveTo.get(s).ep)?'cap':'mv'; d.appendChild(t); }
-    d.addEventListener('click',()=>onSquare(s));
+    d.dataset.s = s;
     boardEl.appendChild(d);
   }
   renderBars(disp); renderPanel(); renderLog(); renderReview(snaps);
@@ -816,6 +816,8 @@ function renderPanel(){
   const ic=document.createElement('span'); ic.className='ruleicon'; ic.innerHTML=pieceSVG(p.t,p.c); h.appendChild(ic);
   const t1=document.createElement('b'); t1.textContent=PN[p.t]; h.appendChild(t1);
   el.appendChild(h);
+  if(p.t==='k' && !p.moved && !targetId){ const tip=document.createElement('div'); tip.className='muted'; tip.style.margin='4px 0';
+    tip.textContent='To castle, tap or drag your king two squares toward a rook, or onto the rook itself.'; el.appendChild(tip); }
   if(targetId){
     const sk=SK[targetId], box=document.createElement('div'); box.className='skillbox';
     const nm=document.createElement('div'); nm.className='skillname'; nm.textContent=sk.name; box.appendChild(nm);
@@ -891,6 +893,7 @@ function onSquare(s){
   }
   const mv = selMoves.find(m=>m.to===s);
   if(sel>=0 && mv && myTurn()){ commit(Object.assign({kind:'move'},mv)); return; }
+  if(sel>=0 && myTurn()){ const cm = selMoves.find(m=>m.castle && m.castle.rf===s); if(cm){ commit(Object.assign({kind:'move'},cm)); return; } }
   const view = viewBoard(state, me), p = view[s];
   if(p && p.c===me){
     if(sel===s){ clearSel(); render(); return; }
@@ -1057,6 +1060,39 @@ $('btnRematch').onclick=()=>{ if(!state) return;
   const ns = newGame(opp(state.hostColor)); ns.game=(state.game||1)+1; ns.seq=state.seq+1;
   ns.log=[{text:'Rematch! Colors swapped.'}]; ns.history=[]; ns.event={kind:'skill',text:'Rematch! Colors swapped.',seq:ns.seq};
   setState(ns); send({type:'state',state:ns}); };
+// Tap or drag: pressing on your own piece selects it; releasing on another square moves there.
+(function(){
+  const boardEl = $('board'); let down = null, justSelected = false, ghost = null;
+  const sqAt = (x,y)=>{ const el = document.elementFromPoint(x,y); const c = el && el.closest && el.closest('#board .sq'); return c ? +c.dataset.s : null; };
+  boardEl.addEventListener('pointerdown', e=>{
+    const s = sqAt(e.clientX,e.clientY); if(s===null || !state) return;
+    down = s; justSelected = false;
+    const p = viewBoard(state, myColor())[s];
+    if(!targetId && reviewIdx===null && !state.result && p && p.c===myColor() && sel!==s && !selMoves.some(m=>m.castle && m.castle.rf===s)){
+      onSquare(s); justSelected = true;
+      const pc = boardEl.querySelector('.sq[data-s="'+s+'"] .pc');
+      if(pc && myTurn()){ ghost = pc.cloneNode(true); const r = pc.getBoundingClientRect();
+        ghost.style.cssText = 'position:fixed;pointer-events:none;z-index:60;width:'+r.width*1.15+'px;height:'+r.height*1.15+'px;left:'+(e.clientX-r.width*0.575)+'px;top:'+(e.clientY-r.height*0.75)+'px;display:none';
+        document.body.appendChild(ghost); }
+    }
+    try{ boardEl.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  boardEl.addEventListener('pointermove', e=>{
+    if(down===null || !ghost) return;
+    const w = parseFloat(ghost.style.width);
+    ghost.style.display='block'; ghost.style.left=(e.clientX-w/2)+'px'; ghost.style.top=(e.clientY-w*0.65)+'px';
+  });
+  const end = e=>{
+    if(down===null) return;
+    const from = down, to = sqAt(e.clientX,e.clientY); down = null;
+    if(ghost){ ghost.remove(); ghost = null; }
+    if(to===null) return;
+    if(to===from){ if(!justSelected) onSquare(to); }
+    else onSquare(to);
+  };
+  boardEl.addEventListener('pointerup', end);
+  boardEl.addEventListener('pointercancel', ()=>{ down=null; if(ghost){ ghost.remove(); ghost=null; } });
+})();
 $('rvFirst').onclick=()=>review(0);
 $('rvBack').onclick=()=>{ const n=(state.history||[]).length; review((reviewIdx===null?n:reviewIdx)-1); };
 $('rvFwd').onclick=()=>{ if(reviewIdx!==null) review(reviewIdx+1); };
