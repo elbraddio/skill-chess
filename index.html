@@ -35,10 +35,10 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 .pips{display:flex;gap:4px;align-items:center}
 .pip{width:14px;height:14px;border-radius:50%;background:#333a47;border:1px solid #444c5c}
 .pip.on{background:var(--energy);border-color:#ffe28a;box-shadow:0 0 6px #ffcc3388}
-.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1/1;border-radius:8px;overflow:hidden;user-select:none;touch-action:manipulation;box-shadow:0 6px 24px #0008}
-.sq{position:relative;display:flex;align-items:center;justify-content:center}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1/1;border-radius:8px;overflow:hidden;user-select:none;touch-action:manipulation;box-shadow:0 6px 24px #0008}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;aspect-ratio:1/1;overflow:hidden}
 .sq.l{background:var(--light)}.sq.d{background:var(--dark)}
-.sq.last::before{content:"";position:absolute;inset:0;background:#ffe06655}
+.sq.last::before{content:"";position:absolute;inset:0;background:#ffd23f80;box-shadow:inset 0 0 0 3px #ffb800}
 .sq.sel::before{content:"";position:absolute;inset:0;background:#4fb3ff77}
 .sq.check::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ff3b3bcc 0%,#ff3b3b44 60%,transparent 75%)}
 .sq .mv{position:absolute;width:28%;height:28%;border-radius:50%;background:#0006;pointer-events:none}
@@ -67,6 +67,11 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 .modal p,.modal li{line-height:1.45;font-size:15px}
 .netpill{font-size:12px;padding:2px 8px;border-radius:20px;background:#333a47}
 .netpill.ok{background:#1f5a3a}.netpill.bad{background:#5a1f1f}
+.reviewbar{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:8px}
+.reviewbar button{padding:8px 12px;min-width:44px}
+.reviewbar .lbl{flex:1;text-align:center;font-size:14px;color:var(--muted)}
+.lastmove{text-align:center;font-size:14px;color:#ffd88a;min-height:18px;margin-top:-2px}
+.board.reviewing{outline:3px solid var(--accent);outline-offset:3px}
 .result{font-size:22px;font-weight:800;text-align:center;padding:6px}
 </style>
 </head>
@@ -132,7 +137,15 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
   <div class="playerbar" id="topBar"></div>
   <div class="board" id="board"></div>
   <div class="playerbar" id="bottomBar"></div>
+  <div class="reviewbar">
+    <button id="rvFirst" title="First move">⏮</button>
+    <button id="rvBack" title="Back one move">◀</button>
+    <span class="lbl" id="rvLbl"></span>
+    <button id="rvFwd" title="Forward one move">▶</button>
+    <button id="rvLive" title="Back to the live game">Live</button>
+  </div>
   <div class="status" id="status"></div>
+  <div class="lastmove" id="lastMove"></div>
   <div class="panel" id="piecePanel"><span class="muted">Tap one of your pieces to see its moves and its skill.</span></div>
   <div class="panel">
     <div class="row" style="flex-wrap:wrap">
@@ -226,7 +239,7 @@ function newGame(hostColor){
     b[sq(6,f)]={t:'p',c:'b',id:id++};     b[sq(7,f)]={t:back[f],c:'b',id:id++};
   }
   return {board:b, turn:'w', ply:0, energy:{w:1,b:0}, ep:null, result:null, seq:0,
-          hostColor:hostColor||'w', last:null, log:[], event:null, game:1};
+          hostColor:hostColor||'w', last:null, log:[], event:null, game:1, history:[]};
 }
 
 // What a given player can see: enemy invisible pieces are removed.
@@ -480,13 +493,14 @@ function act(st0, action){
   if(st.result) event = {kind:'end', text: st.result.winner ? (st.result.reason==='checkmate'?'CHECKMATE! ':'')+CN[st.result.winner]+' wins!' : 'Draw ('+st.result.reason+').'};
   st.event = event ? Object.assign(event,{seq:st.seq}) : null;
   st.log = (st.log||[]).concat(logs).slice(-60);
+  st.lastLogs = logs;
   return st;
 }
 
 function resign(st0, color){
   const st = clone(st0); st.result = {winner:opp(color), reason:'resignation'}; st.seq++;
   st.event = {kind:'end', text:CN[color]+' resigned. '+CN[opp(color)]+' wins!', seq:st.seq};
-  st.log = st.log.concat([{text:CN[color]+' resigned.'}]); return st;
+  st.lastLogs = [{text:CN[color]+' resigned.'}]; st.log = st.log.concat(st.lastLogs); return st;
 }
 // ENGINE-END
 
@@ -496,6 +510,7 @@ const PREFIX = 'skillchess-v1-';
 let state = null, mode = null /* 'local' | 'online' */, role = null, code = null;
 let peer = null, conn = null, myName = '', oppName = '', connected = false, lastBannerSeq = -1;
 let sel = -1, selMoves = [], selSkill = null, targeting = false;
+let reviewIdx = null, snapCache = null;
 
 function store(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function load(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
@@ -515,7 +530,7 @@ function banner(text){
 }
 
 function setState(ns, fromNet){
-  state = ns; clearSel(); saveSession(); render();
+  state = ns; reviewIdx = null; clearSel(); saveSession(); render();
   if(state.event && state.event.seq!==lastBannerSeq){ lastBannerSeq=state.event.seq; if(state.seq>0 || fromNet) banner(state.event.text); }
 }
 function clearSel(){ sel=-1; selMoves=[]; selSkill=null; targeting=false; }
@@ -523,39 +538,57 @@ function clearSel(){ sel=-1; selMoves=[]; selSkill=null; targeting=false; }
 function myTurn(){ return state && !state.result && state.turn===myColor() && (mode==='local' || connected); }
 
 /* ---------- rendering ---------- */
+function getSnaps(){
+  const h = state && state.history; if(!h) return null;
+  const key = (state.game||1)+'|'+state.hostColor;
+  if(!snapCache || snapCache.key!==key || snapCache.states.length>h.length+1) snapCache = {key, states:[newGame(state.hostColor)]};
+  const st = snapCache.states;
+  try{ while(st.length<=h.length) st.push(act(st[st.length-1], h[st.length-1])); }catch(e){ return null; }
+  return st;
+}
+function lastMoveText(d, me){
+  const ls = d.lastLogs || [];
+  return ls.map(e => (e.hideFrom && (e.hideFrom===me || mode==='local')) ? e.alt : e.text).join(' ');
+}
 function render(){
   if(!state) return;
-  const me = myColor(), view = viewBoard(state, me), flip = me==='b' && mode==='online';
-  const boardEl = $('board'); boardEl.innerHTML='';
-  const lastShow = state.last && !(state.last.hidden && state.last.color!==me);
-  const chkSq = (()=>{ const t=state.turn; const v=viewBoard(state,t); return inCheck(v,t,state.ply+1)?kingSq(v,t):-1; })();
+  const snaps = reviewIdx!==null ? getSnaps() : null;
+  if(reviewIdx!==null && !snaps) reviewIdx = null;
+  const disp = snaps ? snaps[reviewIdx] : state;
+  const me = myColor(), view = viewBoard(disp, me), flip = me==='b' && mode==='online';
+  const boardEl = $('board'); boardEl.innerHTML=''; boardEl.classList.toggle('reviewing', !!snaps);
+  const lastShow = disp.last && !(disp.last.hidden && disp.last.color!==me);
+  const chkSq = (()=>{ const t=disp.turn; const v=viewBoard(disp,t); return inCheck(v,t,disp.ply+1)?kingSq(v,t):-1; })();
   const moveTo = new Map(selMoves.map(m=>[m.to,m]));
   for(let i=0;i<64;i++){
     const r = flip ? i>>3 : 7-(i>>3), f = flip ? 7-(i&7) : (i&7), s = sq(r,f);
     const d = document.createElement('div');
     d.className = 'sq '+(((r+f)&1)?'l':'d');
-    if(lastShow && (s===state.last.from || s===state.last.to)) d.classList.add('last');
-    if(s===sel) d.classList.add('sel');
+    if(lastShow && (s===disp.last.from || s===disp.last.to)) d.classList.add('last');
+    if(s===sel && !snaps) d.classList.add('sel');
     if(s===chkSq) d.classList.add('check');
     if((i&7)===0){ const c=document.createElement('span'); c.className='coord r'; c.textContent=r+1; d.appendChild(c); }
     if((i>>3)===7){ const c=document.createElement('span'); c.className='coord f'; c.textContent='abcdefgh'[f]; d.appendChild(c); }
     const p = view[s];
     if(p){
       const pc=document.createElement('span'); pc.className='pc '+p.c; pc.textContent=GLYPH[p.t]+'︎';
-      if(active(p.invis,state.ply)) pc.classList.add('ghost');
+      if(active(p.invis,disp.ply)) pc.classList.add('ghost');
       d.appendChild(pc);
-      const bd=[]; if(active(p.shield,state.ply)) bd.push('🛡'); if(active(p.snare,state.ply)) bd.push('🕸');
-      if(active(p.freeze,state.ply)) bd.push('❄'); if(active(p.invis,state.ply)) bd.push('👻');
+      const bd=[]; if(active(p.shield,disp.ply)) bd.push('🛡'); if(active(p.snare,disp.ply)) bd.push('🕸');
+      if(active(p.freeze,disp.ply)) bd.push('❄'); if(active(p.invis,disp.ply)) bd.push('👻');
       if(bd.length){ const b=document.createElement('span'); b.className='badges'; b.textContent=bd.join(''); d.appendChild(b); }
     }
-    if(targeting && selSkill && selSkill.targets.includes(s)){ const t=document.createElement('div'); t.className='tgt'; d.appendChild(t); }
+    if(snaps){}
+    else if(targeting && selSkill && selSkill.targets.includes(s)){ const t=document.createElement('div'); t.className='tgt'; d.appendChild(t); }
     else if(!targeting && moveTo.has(s)){ const t=document.createElement('div'); t.className = (view[s]||moveTo.get(s).ep)?'cap':'mv'; d.appendChild(t); }
     d.addEventListener('click',()=>onSquare(s));
     boardEl.appendChild(d);
   }
-  renderBars(); renderPanel(); renderLog();
+  renderBars(disp); renderPanel(); renderLog(); renderReview(snaps);
+  $('lastMove').textContent = disp.lastLogs && disp.lastLogs.length ? (snaps ? '' : 'Last move: ')+lastMoveText(disp, me) : '';
   const st = $('status');
-  if(state.result){
+  if(snaps){ st.textContent = reviewIdx===0 ? 'Reviewing: starting position' : 'Reviewing move '+reviewIdx+' of '+state.history.length+'. Tap Live to go back to the game.'; }
+  else if(state.result){
     st.innerHTML=''; const dv=document.createElement('div'); dv.className='result';
     dv.textContent = state.event ? state.event.text : 'Game over'; st.appendChild(dv);
   } else if(mode==='online' && !connected){ st.textContent = 'Opponent disconnected. Waiting for them to come back…'; }
@@ -569,7 +602,8 @@ function render(){
   else np.classList.add('hidden');
 }
 
-function renderBars(){
+function renderBars(disp){
+  disp = disp || state;
   const me = myColor(), them = opp(me);
   const names = mode==='local' ? {w:'White', b:'Black'} : {[me]:(myName||'You')+' (you)', [them]:oppName||'Opponent'};
   const bottom = mode==='local' ? 'w' : me, top = opp(bottom);
@@ -578,10 +612,10 @@ function renderBars(){
     const left=document.createElement('div'); left.className='pname';
     const dot=document.createElement('span'); dot.className='dot '+c; left.appendChild(dot);
     const nm=document.createElement('span'); nm.textContent=names[c]; left.appendChild(nm);
-    if(state.turn===c && !state.result){ const tf=document.createElement('span'); tf.className='turnflag'; tf.textContent='TURN'; left.appendChild(tf); }
+    if(disp.turn===c && !state.result){ const tf=document.createElement('span'); tf.className='turnflag'; tf.textContent='TURN'; left.appendChild(tf); }
     const pips=document.createElement('div'); pips.className='pips'; pips.title='Energy';
     const z=document.createElement('span'); z.textContent='⚡'; pips.appendChild(z);
-    for(let i=0;i<MAX_E;i++){ const pp=document.createElement('span'); pp.className='pip'+(i<state.energy[c]?' on':''); pips.appendChild(pp); }
+    for(let i=0;i<MAX_E;i++){ const pp=document.createElement('span'); pp.className='pip'+(i<disp.energy[c]?' on':''); pips.appendChild(pp); }
     el.appendChild(left); el.appendChild(pips);
   }
 }
@@ -624,8 +658,24 @@ function renderLog(){
 }
 
 /* ---------- interaction ---------- */
+function renderReview(snaps){
+  const n = (state.history||[]).length, live = reviewIdx===null;
+  $('rvLbl').textContent = live ? (n ? 'Move '+n+' (live)' : 'No moves yet') : (reviewIdx===0 ? 'Start' : 'Move '+reviewIdx+' of '+n);
+  $('rvFirst').disabled = !n || reviewIdx===0;
+  $('rvBack').disabled = !n || reviewIdx===0;
+  $('rvFwd').disabled = live;
+  $('rvLive').disabled = live;
+}
+function review(idx){
+  const n = (state && state.history || []).length;
+  if(!n) return;
+  if(idx===null || idx>=n) reviewIdx = null; else reviewIdx = Math.max(0, idx);
+  clearSel(); render();
+}
 function onSquare(s){
-  if(!state || state.result) return;
+  if(!state) return;
+  if(reviewIdx!==null){ review(null); return; }
+  if(state.result) return;
   const me = myColor();
   if(targeting){
     if(selSkill.targets.includes(s)){ commit({kind:'skill', from:sel, target:s}); return; }
@@ -653,6 +703,8 @@ function useSkill(){
 
 function commit(action){
   const ns = act(state, action);
+  if(Array.isArray(state.history)) ns.history = state.history.concat([action]);
+  else delete ns.history; // game started before move review existed: no reliable replay
   setState(ns);
   send({type:'state', state:ns});
 }
@@ -788,8 +840,12 @@ $('btnResign').onclick=()=>{ if(!state||state.result) return; if(!confirm('Resig
   const ns=resign(state, mode==='local'?state.turn:myColor()); setState(ns); send({type:'state',state:ns}); };
 $('btnRematch').onclick=()=>{ if(!state) return;
   const ns = newGame(opp(state.hostColor)); ns.game=(state.game||1)+1; ns.seq=state.seq+1;
-  ns.log=[{text:'Rematch! Colors swapped.'}]; ns.event={kind:'skill',text:'Rematch! Colors swapped.',seq:ns.seq};
+  ns.log=[{text:'Rematch! Colors swapped.'}]; ns.history=[]; ns.event={kind:'skill',text:'Rematch! Colors swapped.',seq:ns.seq};
   setState(ns); send({type:'state',state:ns}); };
+$('rvFirst').onclick=()=>review(0);
+$('rvBack').onclick=()=>{ const n=(state.history||[]).length; review((reviewIdx===null?n:reviewIdx)-1); };
+$('rvFwd').onclick=()=>{ if(reviewIdx!==null) review(reviewIdx+1); };
+$('rvLive').onclick=()=>review(null);
 for(const b of ['btnRules1','btnRules2']) $(b).onclick=()=>$('rulesModal').classList.remove('hidden');
 $('btnCloseRules').onclick=()=>$('rulesModal').classList.add('hidden');
 $('rulesModal').onclick=e=>{ if(e.target.id==='rulesModal') $('rulesModal').classList.add('hidden'); };
