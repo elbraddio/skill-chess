@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Skill Chess</title>
+<title>Checkmage</title>
 <style>
 :root{
   --bg:#15110d; --panel:#231b14; --panel2:#33271c; --text:#f3e8d2; --muted:#b5a487;
@@ -96,7 +96,7 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 
 <!-- LOBBY -->
 <div id="lobby">
-  <h1 class="logo"><span class="logoIcon"></span>Skill Chess</h1>
+  <h1 class="logo"><span class="logoIcon"></span>Checkmage</h1>
   <p class="tag">Chess, plus special powers. Use a move or spend energy on a skill.</p>
 
   <div class="card" id="joinCard" style="display:none">
@@ -135,7 +135,7 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 
 <!-- WAITING -->
 <div id="waiting" class="hidden">
-  <h1 class="logo"><span class="logoIcon"></span>Skill Chess</h1>
+  <h1 class="logo"><span class="logoIcon"></span>Checkmage</h1>
   <div class="card" style="text-align:center">
     <div class="muted">Send this code to your friend</div>
     <div class="code" id="hostCode"></div>
@@ -181,7 +181,7 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 
 <div class="modal hidden" id="rulesModal">
   <div class="card">
-    <h2>♞ Skill Chess: What's Different</h2>
+    <h2>Checkmage: What's Different</h2>
     <p><b>It's regular chess, plus superpowers.</b> All the normal rules apply: same pieces and moves, castling, en passant, and checkmate still wins. Pawns that reach the end always become queens.</p>
     <p><b>The big difference: every piece has special skills (the bishop and rook have two).</b> You can use one skill per turn, and there are two kinds:</p>
     <ul>
@@ -1047,7 +1047,7 @@ $('btnResume').onclick=()=>{ const s=load('skillchess-session'); if(!s) return; 
   if(s.role==='host') startHost(true); else startGuest(s.code, s.state); };
 $('btnLocal').onclick=()=>{ mode='local'; role=null; state=newGame('w'); lastBannerSeq=0; show('game'); render(); };
 $('btnCopyLink').onclick=async()=>{ try{ await navigator.clipboard.writeText(inviteLink()); $('btnCopyLink').textContent='Copied!'; setTimeout(()=>$('btnCopyLink').textContent='Copy invite link',1500);}catch(e){ prompt('Copy this link:', inviteLink()); } };
-$('btnShare').onclick=async()=>{ const data={title:'Skill Chess', text:'Play Skill Chess with me! Code: '+code, url:inviteLink()};
+$('btnShare').onclick=async()=>{ const data={title:'Checkmage', text:'Play Checkmage with me! Code: '+code, url:inviteLink()};
   if(navigator.share){ try{ await navigator.share(data);}catch(e){} } else { prompt('Copy this link:', inviteLink()); } };
 $('btnCancelWait').onclick=leave;
 $('btnLeave').onclick=()=>{ if(!state || state.result || confirm('Leave this game?')) leave(); };
@@ -1067,7 +1067,7 @@ $('rulesModal').onclick=e=>{ if(e.target.id==='rulesModal') $('rulesModal').clas
 window.addEventListener('hashchange', ()=>{ if(!mode) initLobby(); });
 
 document.body.insertAdjacentHTML('afterbegin', PIECE_DEFS);
-document.querySelectorAll('.logoIcon').forEach(e=>e.innerHTML=pieceSVG('n','w'));
+document.querySelectorAll('.logoIcon').forEach(e=>e.innerHTML=pieceSVG('b','w'));
 buildRules(); initLobby();
 // Arriving with a resumable session for this exact code: resume automatically.
 (function(){
