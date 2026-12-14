@@ -10,7 +10,7 @@
 :root{
   --bg:#15110d; --panel:#231b14; --panel2:#33271c; --text:#f3e8d2; --muted:#b5a487;
   --light:#e6d3a8; --dark:#7f5d3d; --accent:#d6a21e; --skill:#8e3bd1; --danger:#c0392b; --good:#5c9e5a;
-  --energy:#f2c230; --border:#4a3826;
+  --energy:#4fa8ff; --border:#4a3826;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -45,7 +45,7 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 .turnflag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--good);color:#06210f;font-weight:700}
 .pips{display:flex;gap:4px;align-items:center}
 .pip{width:14px;height:14px;border-radius:50%;background:#333a47;border:1px solid #444c5c}
-.pip.on{background:var(--energy);border-color:#ffe28a;box-shadow:0 0 6px #ffcc3388}
+.pip.on{background:radial-gradient(circle at 35% 35%,#d6ecff,#4fa8ff 55%,#2a6fc4);border-color:#a9d4ff;box-shadow:0 0 7px #4fa8ffaa}
 .board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;user-select:none;touch-action:none;border:7px solid #3d2a19;box-shadow:0 0 0 2px #b8860b,0 8px 28px #000c;background:#3d2a19}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;aspect-ratio:1/1;overflow:hidden}
 .sq.l{background:radial-gradient(circle at 30% 30%,#efe0bb,#dcc596)}.sq.d{background:radial-gradient(circle at 30% 30%,#8b6845,#6e4f31)}
@@ -72,7 +72,7 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 .panelhead{display:flex;align-items:center;gap:6px;font-size:17px}
 .revivebtn{display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .rulepiece{margin:10px 0 4px}.rulepiece p{margin:6px 0 10px 36px}
-.cost{display:inline-block;background:var(--energy);color:#2a2000;font-weight:800;border-radius:12px;padding:1px 8px;font-size:13px;margin-left:6px}
+.cost{display:inline-block;background:var(--energy);color:#04213f;font-weight:800;border-radius:12px;padding:1px 8px;font-size:13px;margin-left:6px}
 .log{font-size:13px;color:var(--muted);max-height:110px;overflow:auto;margin-top:6px}
 .log div{padding:2px 0;border-bottom:1px solid #2a2f3a}
 .banner{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#000d;border:2px solid var(--skill);padding:10px 18px;border-radius:14px;font-weight:800;z-index:50;max-width:92vw;text-align:center;transition:opacity .3s}
@@ -97,7 +97,7 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 <!-- LOBBY -->
 <div id="lobby">
   <h1 class="logo"><span class="logoIcon"></span>Checkmage</h1>
-  <p class="tag">Chess, plus special powers. Use a move or spend energy on a skill.</p>
+  <p class="tag">Chess, plus special powers. Make a move, or spend mana on a skill.</p>
 
   <div class="card" id="joinCard" style="display:none">
     <div class="muted">You've been invited to game</div>
@@ -189,13 +189,13 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
       <li><span class="kind move">Skill + move</span> The skill moves your pieces for you, so it counts as your move.</li>
       <li><span class="kind turn">Uses your turn</span> The skill <i>is</i> your move for that turn.</li>
     </ul>
-    <h3>⚡ Energy</h3>
+    <h3>🔮 Mana</h3>
     <ul>
-      <li>You get <b>+1 energy at the start of every turn</b>.</li>
+      <li>You get <b>+1 mana at the start of every turn</b>.</li>
       <li>You can store up to <b>6</b>. Anything over 6 is wasted, so don't sit on a full bar.</li>
-      <li>Skills cost 2–6 energy, so you'll get to use one every few turns. Ultimate Sacrifice costs all 6.</li>
+      <li>Skills cost 2–6 mana, so you'll get to use one every few turns. Ultimate Sacrifice costs all 6.</li>
       <li>Saving up is a strategy. With 5 stored, you can threaten Invisibility at any time, and your opponent has to worry about it.</li>
-      <li>Energy is spent when you use the skill, even if you then get ambushed.</li>
+      <li>Mana is spent when you use the skill, even if you then get ambushed.</li>
     </ul>
     <h3>The skills</h3>
     <p class="muted">Tap any of your pieces to see its skill, then tap <b>Use</b>. The squares you can target glow purple.</p>
@@ -211,7 +211,7 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
     <h3>💡 Pro tips</h3>
     <ul>
       <li><b>Skills can get you out of check.</b> Royal Decree and Ensnare are free actions: freeze or trap the piece attacking your king, then make your move.</li>
-      <li><b>Watch your opponent's energy bar.</b> At 4 their queen can Wife Swap, at 5 a piece can vanish, and at 6 they can bring back a captured queen.</li>
+      <li><b>Watch your opponent's mana.</b> At 4 their queen can Wife Swap, at 5 a piece can vanish, and at 6 they can bring back a captured queen.</li>
       <li><b>Catapult</b> can fling a knight, bishop or even the queen deep into enemy territory, and crush an enemy pawn where it lands.</li>
       <li><b>Invisibility + a move</b> in the same turn lets a piece vanish and slip into attack position before your opponent knows it's gone.</li>
       <li><b>Fortress</b> is great when your opponent is attacking: it protects the rook and everything touching it for two of their turns.</li>
@@ -443,7 +443,7 @@ function skillOptions(st, color, s, id){
   } else {
     out.targets = cand.filter(t => !inCheck(applySkill(v,color,s,t,q,id),color,q+1));
   }
-  if(st.energy[color] < sk.cost){ out.reason = 'Needs '+sk.cost+' energy (you have '+st.energy[color]+').'; out.targets=[]; out.short=true; return out; }
+  if(st.energy[color] < sk.cost){ out.reason = 'Needs '+sk.cost+' mana (you have '+st.energy[color]+').'; out.targets=[]; out.short=true; return out; }
   if(!out.targets.length && !out.reason) out.reason = cand.length ? (sk.quick ? 'You would have no legal move left after using it.' : 'Using it now would leave your king in check.') : 'No valid targets right now.';
   return out;
 }
@@ -801,8 +801,8 @@ function renderBars(disp){
     const dot=document.createElement('span'); dot.className='dot '+c; left.appendChild(dot);
     const nm=document.createElement('span'); nm.textContent=names[c]; left.appendChild(nm);
     if(disp.turn===c && !state.result){ const tf=document.createElement('span'); tf.className='turnflag'; tf.textContent='TURN'; left.appendChild(tf); }
-    const pips=document.createElement('div'); pips.className='pips'; pips.title='Energy';
-    const z=document.createElement('span'); z.textContent='⚡'; pips.appendChild(z);
+    const pips=document.createElement('div'); pips.className='pips'; pips.title='Mana';
+    const z=document.createElement('span'); z.textContent='🔮'; pips.appendChild(z);
     for(let i=0;i<MAX_E;i++){ const pp=document.createElement('span'); pp.className='pip'+(i<disp.energy[c]?' on':''); pips.appendChild(pp); }
     el.appendChild(left); el.appendChild(pips);
   }
@@ -848,7 +848,7 @@ function renderPanel(){
     const sk=SK[id], opt=selSkills.find(x=>x.id===id), box=document.createElement('div'); box.className='skillbox';
     const hd=document.createElement('div');
     const nm=document.createElement('span'); nm.className='skillname'; nm.textContent=sk.name; hd.appendChild(nm);
-    const c=document.createElement('span'); c.className='cost'; c.textContent='⚡'+sk.cost; hd.appendChild(c);
+    const c=document.createElement('span'); c.className='cost'; c.textContent='🔮'+sk.cost; hd.appendChild(c);
     const k=document.createElement('span'); k.className='kind '+sk.kind; k.textContent=KIND_LABEL[sk.kind]; hd.appendChild(k);
     box.appendChild(hd);
     const ds=document.createElement('div'); ds.className='muted'; ds.style.margin='4px 0 6px'; ds.textContent=sk.desc; box.appendChild(ds);
@@ -1038,7 +1038,7 @@ function buildRules(){
     for(const id of PIECE_SKILLS[t]){
       const sk=SK[id], p=document.createElement('p');
       const n=document.createElement('span'); n.className='skillname'; n.textContent=sk.name; p.appendChild(n);
-      const c=document.createElement('span'); c.className='cost'; c.textContent='⚡'+sk.cost; p.appendChild(c);
+      const c=document.createElement('span'); c.className='cost'; c.textContent='🔮'+sk.cost; p.appendChild(c);
       const k=document.createElement('span'); k.className='kind '+sk.kind; k.textContent=KIND_LABEL[sk.kind]; p.appendChild(k);
       p.appendChild(document.createElement('br')); p.appendChild(document.createTextNode(sk.desc));
       wrap.appendChild(p);
