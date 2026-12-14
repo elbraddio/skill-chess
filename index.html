@@ -50,6 +50,7 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;aspect-ratio:1/1;overflow:hidden}
 .sq.l{background:radial-gradient(circle at 30% 30%,#efe0bb,#dcc596)}.sq.d{background:radial-gradient(circle at 30% 30%,#8b6845,#6e4f31)}
 .sq.last::before{content:"";position:absolute;inset:0;background:#ffd23f80;box-shadow:inset 0 0 0 3px #ffb800}
+.sq.sac::before{content:"";position:absolute;inset:0;background:#c0392b88;z-index:2}
 .sq.sel::before{content:"";position:absolute;inset:0;background:#4fb3ff77}
 .sq.check::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ff3b3bcc 0%,#ff3b3b44 60%,transparent 75%)}
 .sq .mv{position:absolute;width:28%;height:28%;border-radius:50%;background:#0006;pointer-events:none}
@@ -66,7 +67,11 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 .panel{background:var(--panel);border-radius:14px;padding:12px;margin-top:8px}
 .skillname{font-weight:800;color:#d6b3ff}
 .kind{display:inline-block;font-size:12px;font-weight:700;border-radius:12px;padding:1px 8px;margin-left:6px}
-.kind.free{background:#2f6b45;color:#d9ffe6}.kind.turn{background:#4a3a2a;color:#f3e2c4}
+.kind.free{background:#2f6b45;color:#d9ffe6}.kind.turn{background:#4a3a2a;color:#f3e2c4}.kind.move{background:#2b4a6b;color:#dbeaff}
+.skillbox{border-top:1px solid var(--border);padding-top:8px;margin-top:8px}
+.panelhead{display:flex;align-items:center;gap:6px;font-size:17px}
+.revivebtn{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.rulepiece{margin:10px 0 4px}.rulepiece p{margin:6px 0 10px 36px}
 .cost{display:inline-block;background:var(--energy);color:#2a2000;font-weight:800;border-radius:12px;padding:1px 8px;font-size:13px;margin-left:6px}
 .log{font-size:13px;color:var(--muted);max-height:110px;overflow:auto;margin-top:6px}
 .log div{padding:2px 0;border-bottom:1px solid #2a2f3a}
@@ -178,34 +183,36 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
   <div class="card">
     <h2>♞ Skill Chess: What's Different</h2>
     <p><b>It's regular chess, plus superpowers.</b> All the normal rules apply: same pieces and moves, castling, en passant, and checkmate still wins. Pawns that reach the end always become queens.</p>
-    <p><b>The big difference: every piece has a special skill.</b> You can use one skill per turn, and there are two kinds:</p>
+    <p><b>The big difference: every piece has special skills (the bishop and rook have two).</b> You can use one skill per turn, and there are two kinds:</p>
     <ul>
       <li><span class="kind free">Free action</span> Use the skill, then still make your normal move.</li>
+      <li><span class="kind move">Skill + move</span> The skill moves your pieces for you, so it counts as your move.</li>
       <li><span class="kind turn">Uses your turn</span> The skill <i>is</i> your move for that turn.</li>
     </ul>
     <h3>⚡ Energy</h3>
     <ul>
       <li>You get <b>+1 energy at the start of every turn</b>.</li>
       <li>You can store up to <b>6</b>. Anything over 6 is wasted, so don't sit on a full bar.</li>
-      <li>Skills cost 2–4 energy, so you'll get to use one every few turns.</li>
-      <li>Saving up is a strategy. With 4 stored, you can threaten an Invisibility or a Swap at any time, and your opponent has to worry about it.</li>
+      <li>Skills cost 2–6 energy, so you'll get to use one every few turns. Ultimate Sacrifice costs all 6.</li>
+      <li>Saving up is a strategy. With 5 stored, you can threaten Invisibility at any time, and your opponent has to worry about it.</li>
       <li>Energy is spent when you use the skill, even if you then get ambushed.</li>
     </ul>
-    <h3>The 6 skills</h3>
+    <h3>The skills</h3>
     <p class="muted">Tap any of your pieces to see its skill, then tap <b>Use</b>. The squares you can target glow purple.</p>
     <div id="skillList"></div>
     <p>You'll see these icons on pieces: 🛡 protected by Fortress, 🕸 ensnared, ❄ frozen, 👻 invisible.</p>
     <h3>👻 How invisibility works</h3>
     <ul>
-      <li>You see your invisible piece as a faded ghost. Your opponent sees an empty square.</li>
+      <li>Invisibility lasts for 3 of your opponent's turns. You see your invisible piece as a faded ghost, with a number showing how many of their turns are left. Your opponent sees an empty square.</li>
       <li><b>Ambush!</b> If an enemy piece moves onto or through your invisible piece's square, the enemy piece is destroyed. A king can't be destroyed this way; it just bounces back.</li>
       <li><b>Blocked!</b> If your opponent's move would put their own king in check from a piece they couldn't see, the move is cancelled and they lose their turn.</li>
-      <li>An invisible piece shows itself as soon as it captures something or gives check.</li>
+      <li>An invisible piece also shows itself as soon as it captures something or gives check.</li>
     </ul>
     <h3>💡 Pro tips</h3>
     <ul>
       <li><b>Skills can get you out of check.</b> Royal Decree and Ensnare are free actions: freeze or trap the piece attacking your king, then make your move.</li>
-      <li><b>Watch your opponent's energy bar.</b> If they have 4 or more, any of their pieces could suddenly swap or vanish.</li>
+      <li><b>Watch your opponent's energy bar.</b> At 4 their queen can Wife Swap, at 5 a piece can vanish, and at 6 they can bring back a captured queen.</li>
+      <li><b>Catapult</b> can fling a knight, bishop or even the queen deep into enemy territory, and crush whatever it lands on.</li>
       <li><b>Invisibility + a move</b> in the same turn lets a piece vanish and slip into attack position before your opponent knows it's gone.</li>
       <li><b>Fortress</b> is great when your opponent is attacking: it protects the rook and everything touching it for two of their turns.</li>
     </ul>
@@ -221,14 +228,18 @@ const MAX_E = 6;
 const PN = {p:'Pawn',n:'Knight',b:'Bishop',r:'Rook',q:'Queen',k:'King'};
 const CN = {w:'White',b:'Black'};
 const GLYPH = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
-const SKILLS = {
-  p:{name:'Buddy March',cost:2,quick:false,desc:"Link this pawn with one of your pawns right beside it, and both march 1 square forward together. Both squares ahead must be empty."},
-  n:{name:'Ensnare',cost:3,quick:true,desc:"Pick an enemy piece a knight's jump away (not the king). For its next 2 turns it can move only 1 square and can't use its skill. An ensnared knight can't move at all."},
-  b:{name:'Invisibility',cost:4,quick:true,desc:"Make one of your pieces within 2 squares (or the bishop itself) invisible to your opponent for their next 2 turns. Kings can't go invisible."},
-  r:{name:'Fortress',cost:3,quick:false,self:true,desc:"This rook and every one of your pieces touching it (all 8 squares around it) can't be captured for your opponent's next 2 turns."},
-  q:{name:'Swap',cost:4,quick:false,desc:"Trade places with any of your pieces, anywhere on the board. (A pawn can't end up on the first or last row.)"},
-  k:{name:'Royal Decree',cost:3,quick:true,desc:"Freeze an enemy piece (not the king) within 2 squares of your king. It can't move or use its skill on its next turn."}
+const SK = {
+  buddy:   {piece:'p', name:'Buddy System', cost:2, kind:'move', desc:"Link this pawn with one of your pawns right beside it, then both move 1 square forward together. Both squares ahead must be empty."},
+  ensnare: {piece:'n', name:'Ensnare', cost:3, kind:'free', desc:"Pick an enemy piece a knight's jump away (not the king). For its next 2 turns it can move only 1 square and can't use skills. An ensnared knight can't move at all."},
+  invis:   {piece:'b', name:'Invisibility', cost:5, kind:'free', desc:"Make one of your pieces within 2 squares (or the bishop itself) invisible to your opponent for their next 3 turns. It reappears early if it captures, gives check, or an enemy runs into it. Kings can't go invisible."},
+  ult:     {piece:'b', name:'Ultimate Sacrifice', cost:6, kind:'turn', desc:"Sacrifice any one of your pieces (not the king) to bring back one of your captured pieces. It returns to its starting square, or the closest open square on your back row."},
+  fortress:{piece:'r', name:'Fortress', cost:3, kind:'turn', self:true, desc:"This rook and every one of your pieces touching it (all 8 squares around it) can't be captured for your opponent's next 2 turns."},
+  catapult:{piece:'r', name:'Catapult', cost:3, kind:'turn', desc:"Fling whichever of your pieces is directly in front of this rook 2 to 5 squares forward, flying over anything in the way. Landing on an enemy piece (not the king) captures it. A pawn can't land on the last row."},
+  swap:    {piece:'q', name:'Wife Swap', cost:4, kind:'turn', desc:"Trade places with any of your pieces, anywhere on the board. (A pawn can't end up on the first or last row.)"},
+  decree:  {piece:'k', name:'Royal Decree', cost:3, kind:'free', desc:"Freeze an enemy piece (not the king) within 2 squares of your king. It can't move or use skills on its next turn."}
 };
+for(const k in SK){ SK[k].id = k; SK[k].quick = SK[k].kind==='free'; }
+const PIECE_SKILLS = {p:['buddy'], n:['ensnare'], b:['invis','ult'], r:['fortress','catapult'], q:['swap'], k:['decree']};
 const NJ = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
 const DB = [[1,1],[1,-1],[-1,1],[-1,-1]], DR = [[1,0],[-1,0],[0,1],[0,-1]];
 const DIRS = {b:DB, r:DR, q:DB.concat(DR), k:DB.concat(DR)};
@@ -251,7 +262,7 @@ function newGame(hostColor){
     b[sq(6,f)]={t:'p',c:'b',id:id++};     b[sq(7,f)]={t:back[f],c:'b',id:id++};
   }
   return {board:b, turn:'w', ply:0, energy:{w:1,b:0}, ep:null, result:null, seq:0,
-          hostColor:hostColor||'w', last:null, log:[], event:null, game:1, history:[]};
+          hostColor:hostColor||'w', last:null, log:[], event:null, game:1, history:[], captured:{w:[],b:[]}};
 }
 
 // What a given player can see: enemy invisible pieces are removed.
@@ -348,49 +359,87 @@ function legalMoves(st, color){
   return res;
 }
 
+function fwd(color){ return color==='w'?8:-8; }
+function catapultFront(board, s){
+  const p = board[s]; if(!p) return -1;
+  const r2 = rk(s)+(p.c==='w'?1:-1); if(r2<0||r2>7) return -1;
+  const f = sq(r2,fl(s)), fp = board[f];
+  return (fp && fp.c===p.c) ? f : -1;
+}
+const HOME = {r:[0,7], n:[1,6], b:[2,5], q:[3], k:[4]}, CENTER_OUT = [3,4,2,5,1,6,0,7];
+// Where a revived piece appears: its starting square, else the nearest open square on the back row, else the pawn row.
+function reviveSquare(board, color, type){
+  const back = color==='w'?0:7, prow = color==='w'?1:6, order = [];
+  if(type==='p'){ for(const f of CENTER_OUT) order.push(sq(prow,f)); for(const f of CENTER_OUT) order.push(sq(back,f)); }
+  else { for(const f of HOME[type]) order.push(sq(back,f)); for(const f of CENTER_OUT) order.push(sq(back,f)); for(const f of CENTER_OUT) order.push(sq(prow,f)); }
+  for(const x of order) if(!board[x]) return x;
+  return -1;
+}
+
 // Board after a skill (statuses and positions). Pure.
-function applySkill(board, color, s, t, q){
+function applySkill(board, color, s, t, q, id, extra){
   const b = board.slice(), p = b[s];
-  switch(p.t){
-    case 'p': { const d = color==='w'?8:-8;
+  id = id || PIECE_SKILLS[p.t][0];
+  switch(id){
+    case 'buddy': { const d = fwd(color);
       for(const x of [s,t]){ const np = Object.assign({}, b[x], {moved:true});
         if(rk(x+d)===7 || rk(x+d)===0){ np.t='q'; np.promo=true; }
         b[x+d] = np; b[x] = null; }
       break; }
-    case 'n': b[t]=Object.assign({},b[t],{snare:q+3}); break;
-    case 'b': b[t]=Object.assign({},b[t],{invis:q+3}); break;
-    case 'r': for(let x=0;x<64;x++){ if(b[x] && b[x].c===color && dist(s,x)<=1) b[x]=Object.assign({},b[x],{shield:q+3}); } break;
-    case 'q': { const a=b[s], c=b[t]; b[s]=Object.assign({},c,{moved:true}); b[t]=Object.assign({},a,{moved:true}); break; }
-    case 'k': b[t]=Object.assign({},b[t],{freeze:q+1}); break;
+    case 'ensnare': b[t]=Object.assign({},b[t],{snare:q+3}); break;
+    case 'invis': b[t]=Object.assign({},b[t],{invis:q+5}); break;
+    case 'ult': { b[t]=null; const x=reviveSquare(b,color,extra); if(x>=0) b[x]={t:extra,c:color,id:'r'+q+color,moved:true}; break; }
+    case 'fortress': for(let x=0;x<64;x++){ if(b[x] && b[x].c===color && dist(s,x)<=1) b[x]=Object.assign({},b[x],{shield:q+3}); } break;
+    case 'catapult': { const fr=catapultFront(b,s); b[t]=Object.assign({},b[fr],{moved:true}); b[fr]=null; break; }
+    case 'swap': { const a=b[s], c=b[t]; b[s]=Object.assign({},c,{moved:true}); b[t]=Object.assign({},a,{moved:true}); break; }
+    case 'decree': b[t]=Object.assign({},b[t],{freeze:q+1}); break;
   }
   return b;
 }
 
-// Skill availability for the piece on s: {cost, targets, reason}
-function skillOptions(st, color, s){
+// Captured piece types a player could bring back by sacrificing the piece on t.
+function reviveTypes(st, color, s, t){
+  const v = viewBoard(st,color), q = st.ply, lost = (st.captured && st.captured[color]) || [];
+  return [...new Set(lost)].filter(type => { const nb = applySkill(v,color,s,t,q,'ult',type);
+    return nb.some(x=>x && x.id===('r'+q+color)) && !inCheck(nb,color,q+1); });
+}
+
+// Skill availability for the piece on s: {id, cost, targets, reason}
+function skillOptions(st, color, s, id){
   const v = viewBoard(st,color), q = st.ply, p = v[s];
   if(!p || p.c!==color) return null;
-  const sk = SKILLS[p.t], out = {cost:sk.cost, targets:[], reason:''};
+  id = id || PIECE_SKILLS[p.t][0];
+  const sk = SK[id], out = {id, cost:sk.cost, targets:[], reason:''};
   if(st.quickUsed){ out.reason='You already used a skill this turn. Now make your move.'; return out; }
   if(active(p.freeze,q)){ out.reason='Frozen: can’t use skills this turn.'; return out; }
   if(active(p.snare,q)){ out.reason='Ensnared: can’t use skills.'; return out; }
   let cand = [];
-  if(p.t==='p'){ const d=color==='w'?8:-8;
+  if(id==='buddy'){ const d=fwd(color);
       for(const df of [-1,1]){ const f2=fl(s)+df; if(f2<0||f2>7) continue; const t=sq(rk(s),f2), tp=v[t];
         if(tp && tp.c===color && tp.t==='p' && s+d>=0 && s+d<64 && !v[s+d] && !v[t+d]) cand.push(t); }
-      if(!cand.length){ out.reason='Needs one of your pawns right beside it, with both squares ahead empty.'; } }
-  else if(p.t==='n'){ for(const [dr,df] of NJ){ const r2=rk(s)+dr,f2=fl(s)+df; if(!onB(r2,f2)) continue; const t=sq(r2,f2), tp=v[t];
+      if(!cand.length) out.reason='Needs one of your pawns right beside it, with both squares ahead empty.'; }
+  else if(id==='ensnare'){ for(const [dr,df] of NJ){ const r2=rk(s)+dr,f2=fl(s)+df; if(!onB(r2,f2)) continue; const t=sq(r2,f2), tp=v[t];
       if(tp && tp.c!==color && tp.t!=='k') cand.push(t);} }
-  else if(p.t==='b'){ for(let t=0;t<64;t++){ const tp=v[t]; if(tp && tp.c===color && tp.t!=='k' && dist(s,t)<=2 && !active(tp.invis,q)) cand.push(t);} }
-  else if(p.t==='r') cand=[s];
-  else if(p.t==='q'){ for(let t=0;t<64;t++){ const tp=v[t]; if(!tp||tp.c!==color||t===s) continue;
+  else if(id==='invis'){ for(let t=0;t<64;t++){ const tp=v[t]; if(tp && tp.c===color && tp.t!=='k' && dist(s,t)<=2 && !active(tp.invis,q)) cand.push(t);} }
+  else if(id==='ult'){
+      if(!((st.captured && st.captured[color]) || []).length){ out.reason='None of your pieces have been captured yet.'; }
+      else for(let t=0;t<64;t++){ const tp=v[t]; if(tp && tp.c===color && tp.t!=='k' && reviveTypes(st,color,s,t).length) cand.push(t); } }
+  else if(id==='fortress') cand=[s];
+  else if(id==='catapult'){ const fr=catapultFront(v,s);
+      if(fr<0) out.reason='Needs one of your pieces directly in front of this rook.';
+      else { const m=v[fr], dir=color==='w'?1:-1, last=color==='w'?7:0;
+        for(let k=2;k<=5;k++){ const r2=rk(fr)+dir*k; if(r2<0||r2>7) break; if(m.t==='p' && r2===last) continue;
+          const t=sq(r2,fl(fr)), tp=v[t];
+          if(!tp || (tp.c!==color && tp.t!=='k' && !active(tp.shield,q))) cand.push(t); } } }
+  else if(id==='swap'){ for(let t=0;t<64;t++){ const tp=v[t]; if(!tp||tp.c!==color||t===s) continue;
       if(tp.t==='p' && (rk(s)===0||rk(s)===7)) continue; cand.push(t);} }
-  else if(p.t==='k'){ for(let t=0;t<64;t++){ const tp=v[t]; if(tp && tp.c!==color && tp.t!=='k' && dist(s,t)<=2) cand.push(t);} }
-  if(sk.quick){
+  else if(id==='decree'){ for(let t=0;t<64;t++){ const tp=v[t]; if(tp && tp.c!==color && tp.t!=='k' && dist(s,t)<=2) cand.push(t);} }
+  if(id==='ult') out.targets = cand;   // legality already checked per revive type
+  else if(sk.quick){
     // A free action must leave you at least one legal move afterwards.
-    out.targets = cand.filter(t => legalMoves(Object.assign({}, st, {board:applySkill(v,color,s,t,q), quickUsed:true}), color).length>0);
+    out.targets = cand.filter(t => legalMoves(Object.assign({}, st, {board:applySkill(v,color,s,t,q,id), quickUsed:true}), color).length>0);
   } else {
-    out.targets = cand.filter(t => !inCheck(applySkill(v,color,s,t,q),color,q+1));
+    out.targets = cand.filter(t => !inCheck(applySkill(v,color,s,t,q,id),color,q+1));
   }
   if(st.energy[color] < sk.cost){ out.reason = 'Needs '+sk.cost+' energy (you have '+st.energy[color]+').'; out.targets=[]; out.short=true; return out; }
   if(!out.targets.length && !out.reason) out.reason = cand.length ? (sk.quick ? 'You would have no legal move left after using it.' : 'Using it now would leave your king in check.') : 'No valid targets right now.';
@@ -400,7 +449,7 @@ function skillOptions(st, color, s){
 function hasAnyAction(st,color){
   if(legalMoves(st,color).length) return true;
   for(let s=0;s<64;s++){ const p=st.board[s]; if(!p||p.c!==color) continue;
-    const o=skillOptions(st,color,s); if(o && o.targets.length) return true; }
+    for(const id of PIECE_SKILLS[p.t]){ const o=skillOptions(st,color,s,id); if(o && o.targets.length) return true; } }
   return false;
 }
 
@@ -423,6 +472,8 @@ function act(st0, action){
   const st = clone(st0), C = st.turn, E = opp(C), q = st.ply;
   let b = st.board; const logs = []; let event = null; let last = null;
   const pub = (text)=>logs.push({text});
+  st.captured = st.captured || {w:[], b:[]};
+  const lost = (pc)=>{ if(pc) st.captured[pc.c].push(pc.t); };
   if(action.kind==='move'){
     const mover = b[action.from];
     let amb = -1;
@@ -430,7 +481,7 @@ function act(st0, action){
     if(amb>=0){
       const hid = b[amb]; reveal(b,amb);
       let destroyed = false;
-      if(mover.t!=='k'){ const nb=b.slice(); nb[action.from]=null; if(!inCheck(nb,C,q+1)){ b=nb; destroyed=true; } }
+      if(mover.t!=='k'){ const nb=b.slice(); nb[action.from]=null; if(!inCheck(nb,C,q+1)){ b=nb; destroyed=true; lost(mover); } }
       event = {kind:'ambush', text: destroyed
         ? 'AMBUSH! '+CN[E]+'’s invisible '+PN[hid.t]+' on '+sqName(amb)+' destroyed '+CN[C]+'’s '+PN[mover.t]+'!'
         : 'AMBUSH! An invisible '+PN[hid.t]+' on '+sqName(amb)+' blocked '+CN[C]+'’s '+PN[mover.t]+'. It bounces back.'};
@@ -446,6 +497,7 @@ function act(st0, action){
       } else {
         const captured = action.ep ? b[action.to+(C==='w'?-8:8)] : b[action.to];
         const wasInvis = active(mover.invis,q);
+        lost(captured);
         b = nb;
         st.ep = action.dbl ? (action.from+action.to)/2 : null;
         let txt = CN[C]+' '+PN[mover.t]+' '+sqName(action.from)+'→'+sqName(action.to);
@@ -460,53 +512,61 @@ function act(st0, action){
       }
     }
   } else {
-    const s = action.from, t = action.target, p = b[s], sk = SKILLS[p.t];
+    const s = action.from, t = action.target, p = b[s];
+    const id = action.skill || PIECE_SKILLS[p.t][0], sk = SK[id];
     st.energy[C] -= sk.cost;
     const head = CN[C]+'’s '+PN[p.t]+' used '+sk.name;
+    const hiddenAttackers = (nb)=>{ const ks=kingSq(nb,C), found=[];
+      for(let x=0;x<64;x++){ const pc=b[x]; if(pc&&pc.c===E&&active(pc.invis,q)&&pieceTargets(nb,x,q+1,true).some(m=>m.to===ks)){ reveal(b,x); found.push(PN[pc.t]+' on '+sqName(x)); } }
+      return found; };
     if(sk.quick){
       // Free action: apply the effect and keep the turn. The player still has to move.
-      b = applySkill(b,C,s,t,q);
+      b = applySkill(b,C,s,t,q,id);
       let detail = '';
-      if(p.t==='n') detail = ' on '+PN[b[t].t]+' '+sqName(t);
-      if(p.t==='b') detail = ': '+PN[b[t].t]+' on '+sqName(t)+' vanished';
-      if(p.t==='k') detail = ': '+PN[b[t].t]+' on '+sqName(t)+' is frozen';
+      if(id==='ensnare') detail = ' on '+PN[b[t].t]+' '+sqName(t);
+      if(id==='invis') detail = ': '+PN[b[t].t]+' on '+sqName(t)+' vanished';
+      if(id==='decree') detail = ': '+PN[b[t].t]+' on '+sqName(t)+' is frozen';
       pub(head+detail+'!');
       st.board = b; st.quickUsed = true; st.seq++;
-      st.last = p.t==='b' ? null : {from:s,to:t,color:C};
+      st.last = id==='invis' ? null : {from:s,to:t,color:C};
       st.event = {kind:'skill', text:head+detail+'!', seq:st.seq};
       st.log = (st.log||[]).concat(logs).slice(-60); st.lastLogs = logs;
       return st;
     }
-    if(p.t==='p'){
-      // Buddy March: both pawns step forward. An invisible enemy on a landing square ambushes that pawn.
-      const d = C==='w'?8:-8; let amb=-1, victim=-1;
-      for(const x of [s,t]){ const pc=b[x+d]; if(pc && pc.c===E && active(pc.invis,q)){ amb=x+d; victim=x; break; } }
-      if(amb>=0){
-        const hid=b[amb]; reveal(b,amb);
-        const nb=b.slice(); nb[victim]=null; let destroyed=false;
-        if(!inCheck(nb,C,q+1)){ b=nb; destroyed=true; }
-        event = {kind:'ambush', text:'AMBUSH! An invisible '+PN[hid.t]+' on '+sqName(amb)+(destroyed?' destroyed a marching pawn!':' stopped the march.')};
-        pub(head+'. '+event.text);
-        st.ep = null;
-      }
+    // Ambushes for skills that move pieces onto squares that look empty.
+    let amb=-1, victim=-1;
+    if(id==='buddy'){ const d=fwd(C); for(const x of [s,t]){ const pc=b[x+d]; if(pc && pc.c===E && active(pc.invis,q)){ amb=x+d; victim=x; break; } } }
+    if(id==='catapult'){ const pc=b[t]; if(pc && pc.c===E && active(pc.invis,q)){ amb=t; victim=catapultFront(b,s); } }
+    if(amb>=0){
+      const hid=b[amb], vp=b[victim]; reveal(b,amb);
+      let destroyed=false;
+      if(vp.t!=='k'){ const nb=b.slice(); nb[victim]=null; if(!inCheck(nb,C,q+1)){ b=nb; destroyed=true; lost(vp); } }
+      event = {kind:'ambush', text:'AMBUSH! An invisible '+PN[hid.t]+' on '+sqName(amb)+(destroyed?' destroyed '+CN[C]+'’s '+PN[vp.t]+'!':' blocked it. It bounces back.')};
+      pub(head+'. '+event.text);
     }
     if(event===null){
-      const nb = applySkill(b,C,s,t,q);
-      if((p.t==='p'||p.t==='q') && inCheck(nb,C,q+1)){
-        const ks=kingSq(nb,C), found=[];
-        for(let x=0;x<64;x++){ const pc=b[x]; if(pc&&pc.c===E&&active(pc.invis,q)&&pieceTargets(nb,x,q+1,true).some(m=>m.to===ks)){ reveal(b,x); found.push(PN[pc.t]+' on '+sqName(x)); } }
+      const moves = id==='buddy'||id==='swap'||id==='catapult'||id==='ult';
+      const before = b;
+      const nb = applySkill(b,C,s,t,q,id,action.revive);
+      if(moves && inCheck(nb,C,q+1)){
+        const found = hiddenAttackers(nb);
         event = {kind:'blocked', text:'BLOCKED! '+sk.name+' would expose '+CN[C]+'’s king to a hidden '+found.join(' and ')+'. Turn lost.'};
         pub(head+'. '+event.text);
       } else {
         b = nb;
         let detail = '';
-        if(p.t==='p'){ const d=C==='w'?8:-8; detail = ': pawns '+sqName(s)+' and '+sqName(t)+' march forward'+((b[s+d].promo||b[t+d].promo)?' and promote':''); }
-        if(p.t==='r') detail = ' on '+sqName(s);
-        if(p.t==='q') detail = ' with '+PN[b[s].t]+' ('+sqName(s)+'↔'+sqName(t)+')';
+        if(id==='buddy'){ const d=fwd(C); detail = ': pawns '+sqName(s)+' and '+sqName(t)+' march forward'+((b[s+d].promo||b[t+d].promo)?' and promote':''); last={from:s+d,to:t+d,color:C}; }
+        if(id==='fortress') detail = ' on '+sqName(s);
+        if(id==='swap'){ detail = ' with '+PN[b[s].t]+' ('+sqName(s)+'↔'+sqName(t)+')'; last={from:s,to:t,color:C}; }
+        if(id==='catapult'){ const fr=catapultFront(before,s), victimPc=before[t];
+          detail = ': flung '+PN[before[fr].t]+' '+sqName(fr)+'→'+sqName(t)+(victimPc?', crushing '+PN[victimPc.t]:'');
+          lost(victimPc); last={from:fr,to:t,color:C}; }
+        if(id==='ult'){ const sac=before[t], rs=b.findIndex(x=>x && x.id===('r'+q+C));
+          lost(sac); const i=st.captured[C].indexOf(action.revive); if(i>=0) st.captured[C].splice(i,1);
+          detail = ': sacrificed '+PN[sac.t]+' on '+sqName(t)+' and brought back a '+PN[action.revive]+(rs>=0?' on '+sqName(rs):'');
+          last={from:t,to:rs,color:C}; }
         event = {kind:'skill', text: head+detail+'!'};
         pub(event.text);
-        if(p.t==='p'){ const d=C==='w'?8:-8; last={from:s+d,to:t+d,color:C}; }
-        if(p.t==='q') last={from:s,to:t,color:C};
       }
     }
     st.ep = null;
@@ -631,7 +691,9 @@ const $ = id => document.getElementById(id);
 const PREFIX = 'skillchess-v1-';
 let state = null, mode = null /* 'local' | 'online' */, role = null, code = null;
 let peer = null, conn = null, myName = '', oppName = '', connected = false, lastBannerSeq = -1;
-let sel = -1, selMoves = [], selSkill = null, targeting = false;
+let sel = -1, selMoves = [], selSkills = [], targetId = null, ultTarget = null;
+const KIND_LABEL = {free:'Free action', move:'Skill + move', turn:'Uses your turn'};
+function curOpt(){ const o = selSkills.find(x=>x.id===targetId); return o || null; }
 let reviewIdx = null, snapCache = null;
 
 function store(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -655,7 +717,7 @@ function setState(ns, fromNet){
   state = ns; reviewIdx = null; clearSel(); saveSession(); render();
   if(state.event && state.event.seq!==lastBannerSeq){ lastBannerSeq=state.event.seq; if(state.seq>0 || fromNet) banner(state.event.text); }
 }
-function clearSel(){ sel=-1; selMoves=[]; selSkill=null; targeting=false; }
+function clearSel(){ sel=-1; selMoves=[]; selSkills=[]; targetId=null; ultTarget=null; }
 
 function myTurn(){ return state && !state.result && state.turn===myColor() && (mode==='local' || connected); }
 
@@ -688,6 +750,7 @@ function render(){
     d.className = 'sq '+(((r+f)&1)?'l':'d');
     if(lastShow && (s===disp.last.from || s===disp.last.to)) d.classList.add('last');
     if(s===sel && !snaps) d.classList.add('sel');
+    if(s===ultTarget && !snaps) d.classList.add('sac');
     if(s===chkSq) d.classList.add('check');
     if((i&7)===0){ const c=document.createElement('span'); c.className='coord r'; c.textContent=r+1; d.appendChild(c); }
     if((i>>3)===7){ const c=document.createElement('span'); c.className='coord f'; c.textContent='abcdefgh'[f]; d.appendChild(c); }
@@ -697,12 +760,12 @@ function render(){
       if(active(p.invis,disp.ply)) pc.classList.add('ghost');
       d.appendChild(pc);
       const bd=[]; if(active(p.shield,disp.ply)) bd.push('🛡'); if(active(p.snare,disp.ply)) bd.push('🕸');
-      if(active(p.freeze,disp.ply)) bd.push('❄'); if(active(p.invis,disp.ply)) bd.push('👻');
+      if(active(p.freeze,disp.ply)) bd.push('❄'); if(active(p.invis,disp.ply)){ let n=0; const op=(p.c==='w')?1:0; for(let x=disp.ply+1;x<=p.invis;x++) if(x%2===op) n++; bd.push('👻'+(p.c===me&&n?n:'')); }
       if(bd.length){ const b=document.createElement('span'); b.className='badges'; b.textContent=bd.join(''); d.appendChild(b); }
     }
     if(snaps){}
-    else if(targeting && selSkill && selSkill.targets.includes(s)){ const t=document.createElement('div'); t.className='tgt'; d.appendChild(t); }
-    else if(!targeting && moveTo.has(s)){ const t=document.createElement('div'); t.className = (view[s]||moveTo.get(s).ep)?'cap':'mv'; d.appendChild(t); }
+    else if(targetId && ultTarget===null && curOpt() && curOpt().targets.includes(s)){ const t=document.createElement('div'); t.className='tgt'; d.appendChild(t); }
+    else if(!targetId && moveTo.has(s)){ const t=document.createElement('div'); t.className = (view[s]||moveTo.get(s).ep)?'cap':'mv'; d.appendChild(t); }
     d.addEventListener('click',()=>onSquare(s));
     boardEl.appendChild(d);
   }
@@ -746,29 +809,49 @@ function renderPanel(){
   const el=$('piecePanel'); el.innerHTML='';
   if(sel<0 || !state.board[sel]){
     const s=document.createElement('span'); s.className='muted';
-    s.textContent = state.result ? 'Game over.' : 'Tap one of your pieces to see its moves and its skill.'; el.appendChild(s); return;
+    s.textContent = state.result ? 'Game over.' : 'Tap one of your pieces to see its moves and its skills.'; el.appendChild(s); return;
   }
-  const p = state.board[sel], sk = SKILLS[p.t];
-  const h=document.createElement('div');
-  const t1=document.createElement('b'); t1.textContent=PN[p.t]+' — '; h.appendChild(t1);
-  const t2=document.createElement('span'); t2.className='skillname'; t2.textContent=sk.name; h.appendChild(t2);
-  const t3=document.createElement('span'); t3.className='cost'; t3.textContent='⚡'+sk.cost; h.appendChild(t3);
-  const t4=document.createElement('span'); t4.className='kind '+(sk.quick?'free':'turn'); t4.textContent=sk.quick?'Free action':'Uses your turn'; h.appendChild(t4);
+  const p = state.board[sel];
+  const h=document.createElement('div'); h.className='panelhead';
+  const ic=document.createElement('span'); ic.className='ruleicon'; ic.innerHTML=pieceSVG(p.t,p.c); h.appendChild(ic);
+  const t1=document.createElement('b'); t1.textContent=PN[p.t]; h.appendChild(t1);
   el.appendChild(h);
-  const ds=document.createElement('div'); ds.className='muted'; ds.style.margin='6px 0'; ds.textContent=sk.desc; el.appendChild(ds);
-  const row=document.createElement('div'); row.className='row';
-  if(targeting){
-    const tip=document.createElement('span'); tip.textContent='Tap a glowing purple square to target.'; tip.style.fontWeight='700'; row.appendChild(tip);
-    const cb=document.createElement('button'); cb.textContent='Cancel'; cb.style.flex='0 0 auto'; cb.onclick=()=>{targeting=false; render();}; row.appendChild(cb);
-  } else {
-    const btn=document.createElement('button'); btn.className='skillbtn'; btn.textContent='Use '+sk.name;
-    const can = myTurn() && selSkill && selSkill.targets.length>0;
-    btn.disabled = !can; btn.onclick = useSkill; row.appendChild(btn);
-    el.appendChild(row);
-    if(myTurn() && selSkill && selSkill.reason){ const rs=document.createElement('div'); rs.className='muted'; rs.style.marginTop='6px'; rs.textContent=selSkill.reason; el.appendChild(rs); }
-    return;
+  if(targetId){
+    const sk=SK[targetId], box=document.createElement('div'); box.className='skillbox';
+    const nm=document.createElement('div'); nm.className='skillname'; nm.textContent=sk.name; box.appendChild(nm);
+    const tip=document.createElement('div'); tip.style.fontWeight='700'; tip.style.margin='6px 0';
+    if(targetId==='ult' && ultTarget!==null){
+      const sac=state.board[ultTarget];
+      tip.textContent='Sacrifice your '+PN[sac.t]+' on '+sqName(ultTarget)+'. Which captured piece comes back?'; box.appendChild(tip);
+      const row=document.createElement('div'); row.className='row'; row.style.flexWrap='wrap';
+      for(const type of reviveTypes(state, myColor(), sel, ultTarget)){
+        const b=document.createElement('button'); b.className='revivebtn';
+        const ri=document.createElement('span'); ri.className='ruleicon'; ri.innerHTML=pieceSVG(type,myColor()); b.appendChild(ri);
+        b.appendChild(document.createTextNode(PN[type]));
+        b.onclick=()=>commit({kind:'skill', skill:'ult', from:sel, target:ultTarget, revive:type});
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    } else {
+      tip.textContent = targetId==='ult' ? 'Tap the glowing piece you want to sacrifice.' : 'Tap a glowing purple square to target.';
+      box.appendChild(tip);
+    }
+    const cb=document.createElement('button'); cb.textContent='Cancel'; cb.onclick=()=>{targetId=null; ultTarget=null; render();}; box.appendChild(cb);
+    el.appendChild(box); return;
   }
-  el.appendChild(row);
+  for(const id of PIECE_SKILLS[p.t]){
+    const sk=SK[id], opt=selSkills.find(x=>x.id===id), box=document.createElement('div'); box.className='skillbox';
+    const hd=document.createElement('div');
+    const nm=document.createElement('span'); nm.className='skillname'; nm.textContent=sk.name; hd.appendChild(nm);
+    const c=document.createElement('span'); c.className='cost'; c.textContent='⚡'+sk.cost; hd.appendChild(c);
+    const k=document.createElement('span'); k.className='kind '+sk.kind; k.textContent=KIND_LABEL[sk.kind]; hd.appendChild(k);
+    box.appendChild(hd);
+    const ds=document.createElement('div'); ds.className='muted'; ds.style.margin='4px 0 6px'; ds.textContent=sk.desc; box.appendChild(ds);
+    const btn=document.createElement('button'); btn.className='skillbtn'; btn.textContent='Use '+sk.name;
+    btn.disabled = !(myTurn() && opt && opt.targets.length>0); btn.onclick=()=>useSkill(id); box.appendChild(btn);
+    if(myTurn() && opt && opt.reason){ const rs=document.createElement('div'); rs.className='muted'; rs.style.marginTop='6px'; rs.textContent=opt.reason; box.appendChild(rs); }
+    el.appendChild(box);
+  }
 }
 
 function renderLog(){
@@ -800,9 +883,11 @@ function onSquare(s){
   if(reviewIdx!==null){ review(null); return; }
   if(state.result) return;
   const me = myColor();
-  if(targeting){
-    if(selSkill.targets.includes(s)){ commit({kind:'skill', from:sel, target:s}); return; }
-    targeting=false; render(); return;
+  if(targetId){
+    const o = curOpt();
+    if(targetId==='ult' && ultTarget===null && o && o.targets.includes(s)){ ultTarget = s; render(); return; }
+    if(targetId!=='ult' && o && o.targets.includes(s)){ commit({kind:'skill', skill:targetId, from:sel, target:s}); return; }
+    targetId=null; ultTarget=null; render(); return;
   }
   const mv = selMoves.find(m=>m.to===s);
   if(sel>=0 && mv && myTurn()){ commit(Object.assign({kind:'move'},mv)); return; }
@@ -811,17 +896,17 @@ function onSquare(s){
     if(sel===s){ clearSel(); render(); return; }
     sel = s;
     selMoves = myTurn() ? legalMoves(state, me).filter(m=>m.from===s) : [];
-    selSkill = skillOptions(state, me, s);
-    targeting = false; render(); return;
+    selSkills = PIECE_SKILLS[p.t].map(id => skillOptions(state, me, s, id)).filter(Boolean);
+    targetId = null; ultTarget = null; render(); return;
   }
   clearSel(); render();
 }
 
-function useSkill(){
-  if(!myTurn() || !selSkill || !selSkill.targets.length) return;
-  const p = state.board[sel];
-  if(SKILLS[p.t].self){ commit({kind:'skill', from:sel, target:sel}); return; }
-  targeting = true; render();
+function useSkill(id){
+  const o = selSkills.find(x=>x.id===id);
+  if(!myTurn() || !o || !o.targets.length) return;
+  if(SK[id].self){ commit({kind:'skill', skill:id, from:sel, target:sel}); return; }
+  targetId = id; ultTarget = null; render();
 }
 
 function commit(action){
@@ -940,14 +1025,19 @@ function initLobby(){
 function buildRules(){
   const el=$('skillList'); el.innerHTML='';
   for(const t of ['p','n','b','r','q','k']){
-    const sk=SKILLS[t], p=document.createElement('p');
-    const ic=document.createElement('span'); ic.className='ruleicon'; ic.innerHTML=pieceSVG(t,'w'); p.appendChild(ic);
-    const g=document.createElement('b'); g.textContent=PN[t]+': '; p.appendChild(g);
-    const n=document.createElement('span'); n.className='skillname'; n.textContent=sk.name; p.appendChild(n);
-    const c=document.createElement('span'); c.className='cost'; c.textContent='⚡'+sk.cost; p.appendChild(c);
-    const k=document.createElement('span'); k.className='kind '+(sk.quick?'free':'turn'); k.textContent=sk.quick?'Free action':'Uses your turn'; p.appendChild(k);
-    p.appendChild(document.createElement('br')); p.appendChild(document.createTextNode(sk.desc));
-    el.appendChild(p);
+    const wrap=document.createElement('div'); wrap.className='rulepiece';
+    const hd=document.createElement('div');
+    const ic=document.createElement('span'); ic.className='ruleicon'; ic.innerHTML=pieceSVG(t,'w'); hd.appendChild(ic);
+    const g=document.createElement('b'); g.textContent=PN[t]; hd.appendChild(g); wrap.appendChild(hd);
+    for(const id of PIECE_SKILLS[t]){
+      const sk=SK[id], p=document.createElement('p');
+      const n=document.createElement('span'); n.className='skillname'; n.textContent=sk.name; p.appendChild(n);
+      const c=document.createElement('span'); c.className='cost'; c.textContent='⚡'+sk.cost; p.appendChild(c);
+      const k=document.createElement('span'); k.className='kind '+sk.kind; k.textContent=KIND_LABEL[sk.kind]; p.appendChild(k);
+      p.appendChild(document.createElement('br')); p.appendChild(document.createTextNode(sk.desc));
+      wrap.appendChild(p);
+    }
+    el.appendChild(wrap);
   }
 }
 
