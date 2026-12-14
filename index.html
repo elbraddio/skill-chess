@@ -1,17 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Skill Chess</title>
 <style>
 :root{
-  --bg:#14161c; --panel:#1e222b; --panel2:#262b36; --text:#eef0f4; --muted:#9aa3b2;
-  --light:#e9d8b4; --dark:#a8794f; --accent:#4fb3ff; --skill:#b66dff; --danger:#ff5d5d; --good:#47d18c;
-  --energy:#ffcc33;
+  --bg:#15110d; --panel:#231b14; --panel2:#33271c; --text:#f3e8d2; --muted:#b5a487;
+  --light:#e6d3a8; --dark:#7f5d3d; --accent:#d6a21e; --skill:#8e3bd1; --danger:#c0392b; --good:#5c9e5a;
+  --energy:#f2c230; --border:#4a3826;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(ellipse at top,#2a2017 0%,#15110d 60%) fixed}
+h1,h2,h3,.result,.code,.skillname{font-family:"Cinzel","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+.card,.panel{border:1px solid var(--border)}
+button{border:1px solid var(--border)!important}
+button.primary{background:linear-gradient(#e6b73a,#b8860b)!important;color:#2a1c05!important;border-color:#7a5a10!important}
+button.skillbtn{background:linear-gradient(#a24be6,#6e2aa8)!important;border-color:#4a1a75!important}
+.pcsvg{width:100%;height:100%;display:block;overflow:visible}
+.logo{display:flex;align-items:center;gap:8px}.logoIcon{display:inline-block;width:46px;height:46px}
+.ruleicon{display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:4px}
 button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--panel2);color:var(--text)}
 button.primary{background:var(--accent);color:#06121f;font-weight:700}
 button.skillbtn{background:var(--skill);color:#fff;font-weight:700}
@@ -35,20 +46,18 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 .pips{display:flex;gap:4px;align-items:center}
 .pip{width:14px;height:14px;border-radius:50%;background:#333a47;border:1px solid #444c5c}
 .pip.on{background:var(--energy);border-color:#ffe28a;box-shadow:0 0 6px #ffcc3388}
-.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1/1;border-radius:8px;overflow:hidden;user-select:none;touch-action:manipulation;box-shadow:0 6px 24px #0008}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;user-select:none;touch-action:manipulation;border:7px solid #3d2a19;box-shadow:0 0 0 2px #b8860b,0 8px 28px #000c;background:#3d2a19}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;aspect-ratio:1/1;overflow:hidden}
-.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.l{background:radial-gradient(circle at 30% 30%,#efe0bb,#dcc596)}.sq.d{background:radial-gradient(circle at 30% 30%,#8b6845,#6e4f31)}
 .sq.last::before{content:"";position:absolute;inset:0;background:#ffd23f80;box-shadow:inset 0 0 0 3px #ffb800}
 .sq.sel::before{content:"";position:absolute;inset:0;background:#4fb3ff77}
 .sq.check::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ff3b3bcc 0%,#ff3b3b44 60%,transparent 75%)}
 .sq .mv{position:absolute;width:28%;height:28%;border-radius:50%;background:#0006;pointer-events:none}
 .sq .cap{position:absolute;inset:4%;border-radius:50%;border:5px solid #0006;pointer-events:none}
-.sq .tgt{position:absolute;inset:6%;border-radius:12%;border:4px dashed var(--skill);background:#b66dff33;pointer-events:none;animation:pulse 1s infinite alternate}
+.sq .tgt{position:absolute;inset:6%;border-radius:12%;border:4px dashed #c77dff;background:#b66dff33;z-index:3;pointer-events:none;animation:pulse 1s infinite alternate}
 @keyframes pulse{from{opacity:.55}to{opacity:1}}
-.pc{font-size:min(10.5vw,56px);line-height:1;position:relative;z-index:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans","Apple Symbols",serif}
-.pc.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 2px #000}
-.pc.b{color:#151515;text-shadow:0 0 2px #fff8,0 1px 1px #fff6}
-.pc.ghost{opacity:.4}
+.pc{position:relative;z-index:1;width:96%;height:96%;display:block}
+.pc.ghost{opacity:.42;filter:drop-shadow(0 0 4px #9fe8ff)}
 .badges{position:absolute;top:1px;right:2px;font-size:min(3.2vw,15px);z-index:2;line-height:1}
 .coord{position:absolute;font-size:10px;font-weight:700;opacity:.7;z-index:0}
 .coord.f{bottom:1px;right:3px}.coord.r{top:1px;left:3px}
@@ -56,6 +65,8 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 .status{text-align:center;font-weight:700;margin:8px 0;min-height:22px}
 .panel{background:var(--panel);border-radius:14px;padding:12px;margin-top:8px}
 .skillname{font-weight:800;color:#d6b3ff}
+.kind{display:inline-block;font-size:12px;font-weight:700;border-radius:12px;padding:1px 8px;margin-left:6px}
+.kind.free{background:#2f6b45;color:#d9ffe6}.kind.turn{background:#4a3a2a;color:#f3e2c4}
 .cost{display:inline-block;background:var(--energy);color:#2a2000;font-weight:800;border-radius:12px;padding:1px 8px;font-size:13px;margin-left:6px}
 .log{font-size:13px;color:var(--muted);max-height:110px;overflow:auto;margin-top:6px}
 .log div{padding:2px 0;border-bottom:1px solid #2a2f3a}
@@ -80,7 +91,7 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 
 <!-- LOBBY -->
 <div id="lobby">
-  <h1>♞ Skill Chess</h1>
+  <h1 class="logo"><span class="logoIcon"></span>Skill Chess</h1>
   <p class="tag">Chess, plus special powers. Use a move or spend energy on a skill.</p>
 
   <div class="card" id="joinCard" style="display:none">
@@ -119,7 +130,7 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
 
 <!-- WAITING -->
 <div id="waiting" class="hidden">
-  <h1>♞ Skill Chess</h1>
+  <h1 class="logo"><span class="logoIcon"></span>Skill Chess</h1>
   <div class="card" style="text-align:center">
     <div class="muted">Send this code to your friend</div>
     <div class="code" id="hostCode"></div>
@@ -167,23 +178,23 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
   <div class="card">
     <h2>♞ Skill Chess: What's Different</h2>
     <p><b>It's regular chess, plus superpowers.</b> All the normal rules apply: same pieces and moves, castling, en passant, and checkmate still wins. Pawns that reach the end always become queens.</p>
-    <p><b>The big difference: on each turn you choose ONE of these:</b></p>
+    <p><b>The big difference: every piece has a special skill.</b> You can use one skill per turn, and there are two kinds:</p>
     <ul>
-      <li>make a normal chess move, <b>or</b></li>
-      <li>use one of your pieces' special skills.</li>
+      <li><span class="kind free">Free action</span> Use the skill, then still make your normal move.</li>
+      <li><span class="kind turn">Uses your turn</span> The skill <i>is</i> your move for that turn.</li>
     </ul>
-    <p>You can't do both on the same turn.</p>
     <h3>⚡ Energy</h3>
     <ul>
       <li>You get <b>+1 energy at the start of every turn</b>.</li>
       <li>You can store up to <b>6</b>. Anything over 6 is wasted, so don't sit on a full bar.</li>
       <li>Skills cost 2–4 energy, so you'll get to use one every few turns.</li>
       <li>Saving up is a strategy. With 4 stored, you can threaten an Invisibility or a Swap at any time, and your opponent has to worry about it.</li>
+      <li>Energy is spent when you use the skill, even if you then get ambushed.</li>
     </ul>
     <h3>The 6 skills</h3>
     <p class="muted">Tap any of your pieces to see its skill, then tap <b>Use</b>. The squares you can target glow purple.</p>
     <div id="skillList"></div>
-    <p>You'll see these icons on pieces: 🛡 shielded, 🕸 ensnared, ❄ frozen, 👻 invisible.</p>
+    <p>You'll see these icons on pieces: 🛡 protected by Fortress, 🕸 ensnared, ❄ frozen, 👻 invisible.</p>
     <h3>👻 How invisibility works</h3>
     <ul>
       <li>You see your invisible piece as a faded ghost. Your opponent sees an empty square.</li>
@@ -193,9 +204,10 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
     </ul>
     <h3>💡 Pro tips</h3>
     <ul>
-      <li><b>Skills can get you out of check.</b> If a rook has your king in check, Royal Decree can freeze it, or Ensnare can trap it.</li>
+      <li><b>Skills can get you out of check.</b> Royal Decree and Ensnare are free actions: freeze or trap the piece attacking your king, then make your move.</li>
       <li><b>Watch your opponent's energy bar.</b> If they have 4 or more, any of their pieces could suddenly swap or vanish.</li>
-      <li><b>Catapult + Swap</b> can bring an attack out of nowhere. Count your opponent's energy before you leave something undefended.</li>
+      <li><b>Invisibility + a move</b> in the same turn lets a piece vanish and slip into attack position before your opponent knows it's gone.</li>
+      <li><b>Fortress</b> is great when your opponent is attacking: it protects the rook and everything touching it for two of their turns.</li>
     </ul>
     <button class="primary" id="btnCloseRules" style="width:100%;margin-top:8px">Got it</button>
   </div>
@@ -210,12 +222,12 @@ const PN = {p:'Pawn',n:'Knight',b:'Bishop',r:'Rook',q:'Queen',k:'King'};
 const CN = {w:'White',b:'Black'};
 const GLYPH = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 const SKILLS = {
-  p:{name:'Shield Wall',cost:2,desc:"This pawn and your pawns right beside it can't be captured on your opponent's next turn.",self:true},
-  n:{name:'Ensnare',cost:3,desc:"Pick an enemy piece a knight's jump away (not the king). For its next 2 turns it can move only 1 square and can't use its skill. An ensnared knight can't move at all."},
-  b:{name:'Invisibility',cost:4,desc:"Make one of your pieces within 2 squares (or the bishop itself) invisible to your opponent for their next 2 turns. Kings can't go invisible."},
-  r:{name:'Catapult',cost:3,desc:"If your pawn is directly in front of the rook, launch it 2–4 squares forward, flying over anything in the way. It has to land on an empty square and can't land on the last row."},
-  q:{name:'Swap',cost:4,desc:"Trade places with any of your pieces, anywhere on the board. (A pawn can't end up on the first or last row.)"},
-  k:{name:'Royal Decree',cost:3,desc:"Freeze an enemy piece (not the king) within 2 squares of your king. It can't move or use its skill on its next turn."}
+  p:{name:'Buddy March',cost:2,quick:false,desc:"Link this pawn with one of your pawns right beside it, and both march 1 square forward together. Both squares ahead must be empty."},
+  n:{name:'Ensnare',cost:3,quick:true,desc:"Pick an enemy piece a knight's jump away (not the king). For its next 2 turns it can move only 1 square and can't use its skill. An ensnared knight can't move at all."},
+  b:{name:'Invisibility',cost:4,quick:true,desc:"Make one of your pieces within 2 squares (or the bishop itself) invisible to your opponent for their next 2 turns. Kings can't go invisible."},
+  r:{name:'Fortress',cost:3,quick:false,self:true,desc:"This rook and every one of your pieces touching it (all 8 squares around it) can't be captured for your opponent's next 2 turns."},
+  q:{name:'Swap',cost:4,quick:false,desc:"Trade places with any of your pieces, anywhere on the board. (A pawn can't end up on the first or last row.)"},
+  k:{name:'Royal Decree',cost:3,quick:true,desc:"Freeze an enemy piece (not the king) within 2 squares of your king. It can't move or use its skill on its next turn."}
 };
 const NJ = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
 const DB = [[1,1],[1,-1],[-1,1],[-1,-1]], DR = [[1,0],[-1,0],[0,1],[0,-1]];
@@ -317,6 +329,7 @@ function legalMoves(st, color){
     for(const m of pieceTargets(v,s,q,false,st.ep)){
       const tp = v[m.to];
       if(tp && (tp.t==='k' || active(tp.shield,q))) continue;
+      if(m.ep){ const cp=v[m.to+(color==='w'?-8:8)]; if(cp && active(cp.shield,q)) continue; }
       const mv = {from:s,to:m.to}; if(m.ep) mv.ep=true; if(m.dbl) mv.dbl=true;
       if(inCheck(doMove(v,mv,color),color,q+1)) continue;
       res.push(mv);
@@ -335,22 +348,18 @@ function legalMoves(st, color){
   return res;
 }
 
-function catapultFront(board, s){
-  const p = board[s]; if(!p) return -1;
-  const d = p.c==='w'?1:-1, r2 = rk(s)+d; if(r2<0||r2>7) return -1;
-  const f = sq(r2,fl(s)), fp = board[f];
-  return (fp && fp.c===p.c && fp.t==='p') ? f : -1;
-}
-
 // Board after a skill (statuses and positions). Pure.
 function applySkill(board, color, s, t, q){
   const b = board.slice(), p = b[s];
   switch(p.t){
-    case 'p': for(const df of [0,-1,1]){ const f2=fl(s)+df; if(f2<0||f2>7) continue; const x=sq(rk(s),f2);
-                if(b[x] && b[x].c===color && b[x].t==='p') b[x]=Object.assign({},b[x],{shield:q+1}); } break;
+    case 'p': { const d = color==='w'?8:-8;
+      for(const x of [s,t]){ const np = Object.assign({}, b[x], {moved:true});
+        if(rk(x+d)===7 || rk(x+d)===0){ np.t='q'; np.promo=true; }
+        b[x+d] = np; b[x] = null; }
+      break; }
     case 'n': b[t]=Object.assign({},b[t],{snare:q+3}); break;
     case 'b': b[t]=Object.assign({},b[t],{invis:q+3}); break;
-    case 'r': { const fr=catapultFront(b,s); b[t]=Object.assign({},b[fr],{moved:true}); b[fr]=null; break; }
+    case 'r': for(let x=0;x<64;x++){ if(b[x] && b[x].c===color && dist(s,x)<=1) b[x]=Object.assign({},b[x],{shield:q+3}); } break;
     case 'q': { const a=b[s], c=b[t]; b[s]=Object.assign({},c,{moved:true}); b[t]=Object.assign({},a,{moved:true}); break; }
     case 'k': b[t]=Object.assign({},b[t],{freeze:q+1}); break;
   }
@@ -362,23 +371,29 @@ function skillOptions(st, color, s){
   const v = viewBoard(st,color), q = st.ply, p = v[s];
   if(!p || p.c!==color) return null;
   const sk = SKILLS[p.t], out = {cost:sk.cost, targets:[], reason:''};
+  if(st.quickUsed){ out.reason='You already used a skill this turn. Now make your move.'; return out; }
   if(active(p.freeze,q)){ out.reason='Frozen: can’t use skills this turn.'; return out; }
   if(active(p.snare,q)){ out.reason='Ensnared: can’t use skills.'; return out; }
   let cand = [];
-  if(p.t==='p') cand=[s];
+  if(p.t==='p'){ const d=color==='w'?8:-8;
+      for(const df of [-1,1]){ const f2=fl(s)+df; if(f2<0||f2>7) continue; const t=sq(rk(s),f2), tp=v[t];
+        if(tp && tp.c===color && tp.t==='p' && s+d>=0 && s+d<64 && !v[s+d] && !v[t+d]) cand.push(t); }
+      if(!cand.length){ out.reason='Needs one of your pawns right beside it, with both squares ahead empty.'; } }
   else if(p.t==='n'){ for(const [dr,df] of NJ){ const r2=rk(s)+dr,f2=fl(s)+df; if(!onB(r2,f2)) continue; const t=sq(r2,f2), tp=v[t];
       if(tp && tp.c!==color && tp.t!=='k') cand.push(t);} }
   else if(p.t==='b'){ for(let t=0;t<64;t++){ const tp=v[t]; if(tp && tp.c===color && tp.t!=='k' && dist(s,t)<=2 && !active(tp.invis,q)) cand.push(t);} }
-  else if(p.t==='r'){ const fr=catapultFront(v,s);
-      if(fr<0){ out.reason='Needs one of your pawns directly in front of this rook.'; return out; }
-      const d=color==='w'?1:-1, last=color==='w'?7:0;
-      for(let k=2;k<=4;k++){ const r2=rk(fr)+d*k; if(r2<0||r2>7||r2===last) break; const t=sq(r2,fl(fr)); if(!v[t]) cand.push(t);} }
+  else if(p.t==='r') cand=[s];
   else if(p.t==='q'){ for(let t=0;t<64;t++){ const tp=v[t]; if(!tp||tp.c!==color||t===s) continue;
       if(tp.t==='p' && (rk(s)===0||rk(s)===7)) continue; cand.push(t);} }
   else if(p.t==='k'){ for(let t=0;t<64;t++){ const tp=v[t]; if(tp && tp.c!==color && tp.t!=='k' && dist(s,t)<=2) cand.push(t);} }
-  out.targets = cand.filter(t => !inCheck(applySkill(v,color,s,t,q),color,q+1));
+  if(sk.quick){
+    // A free action must leave you at least one legal move afterwards.
+    out.targets = cand.filter(t => legalMoves(Object.assign({}, st, {board:applySkill(v,color,s,t,q), quickUsed:true}), color).length>0);
+  } else {
+    out.targets = cand.filter(t => !inCheck(applySkill(v,color,s,t,q),color,q+1));
+  }
   if(st.energy[color] < sk.cost){ out.reason = 'Needs '+sk.cost+' energy (you have '+st.energy[color]+').'; out.targets=[]; out.short=true; return out; }
-  if(!out.targets.length) out.reason = cand.length ? 'Using it now would leave your king in check.' : 'No valid targets right now.';
+  if(!out.targets.length && !out.reason) out.reason = cand.length ? (sk.quick ? 'You would have no legal move left after using it.' : 'Using it now would leave your king in check.') : 'No valid targets right now.';
   return out;
 }
 
@@ -448,15 +463,36 @@ function act(st0, action){
     const s = action.from, t = action.target, p = b[s], sk = SKILLS[p.t];
     st.energy[C] -= sk.cost;
     const head = CN[C]+'’s '+PN[p.t]+' used '+sk.name;
-    if(p.t==='r' && b[t] && b[t].c===E && active(b[t].invis,q)){
-      const fr = catapultFront(b,s), hid=b[t]; reveal(b,t);
-      const nb=b.slice(); nb[fr]=null; let destroyed=false;
-      if(!inCheck(nb,C,q+1)){ b=nb; destroyed=true; }
-      event = {kind:'ambush', text:'AMBUSH! The catapulted pawn landed on an invisible '+PN[hid.t]+(destroyed?' and was destroyed!':' and bounced back.')};
-      pub(head+'. '+event.text);
-    } else {
+    if(sk.quick){
+      // Free action: apply the effect and keep the turn. The player still has to move.
+      b = applySkill(b,C,s,t,q);
+      let detail = '';
+      if(p.t==='n') detail = ' on '+PN[b[t].t]+' '+sqName(t);
+      if(p.t==='b') detail = ': '+PN[b[t].t]+' on '+sqName(t)+' vanished';
+      if(p.t==='k') detail = ': '+PN[b[t].t]+' on '+sqName(t)+' is frozen';
+      pub(head+detail+'!');
+      st.board = b; st.quickUsed = true; st.seq++;
+      st.last = p.t==='b' ? null : {from:s,to:t,color:C};
+      st.event = {kind:'skill', text:head+detail+'!', seq:st.seq};
+      st.log = (st.log||[]).concat(logs).slice(-60); st.lastLogs = logs;
+      return st;
+    }
+    if(p.t==='p'){
+      // Buddy March: both pawns step forward. An invisible enemy on a landing square ambushes that pawn.
+      const d = C==='w'?8:-8; let amb=-1, victim=-1;
+      for(const x of [s,t]){ const pc=b[x+d]; if(pc && pc.c===E && active(pc.invis,q)){ amb=x+d; victim=x; break; } }
+      if(amb>=0){
+        const hid=b[amb]; reveal(b,amb);
+        const nb=b.slice(); nb[victim]=null; let destroyed=false;
+        if(!inCheck(nb,C,q+1)){ b=nb; destroyed=true; }
+        event = {kind:'ambush', text:'AMBUSH! An invisible '+PN[hid.t]+' on '+sqName(amb)+(destroyed?' destroyed a marching pawn!':' stopped the march.')};
+        pub(head+'. '+event.text);
+        st.ep = null;
+      }
+    }
+    if(event===null){
       const nb = applySkill(b,C,s,t,q);
-      if((p.t==='r'||p.t==='q') && inCheck(nb,C,q+1)){
+      if((p.t==='p'||p.t==='q') && inCheck(nb,C,q+1)){
         const ks=kingSq(nb,C), found=[];
         for(let x=0;x<64;x++){ const pc=b[x]; if(pc&&pc.c===E&&active(pc.invis,q)&&pieceTargets(nb,x,q+1,true).some(m=>m.to===ks)){ reveal(b,x); found.push(PN[pc.t]+' on '+sqName(x)); } }
         event = {kind:'blocked', text:'BLOCKED! '+sk.name+' would expose '+CN[C]+'’s king to a hidden '+found.join(' and ')+'. Turn lost.'};
@@ -464,15 +500,12 @@ function act(st0, action){
       } else {
         b = nb;
         let detail = '';
-        if(p.t==='p') detail = ' on '+sqName(s);
-        if(p.t==='n') detail = ' on '+PN[b[t].t]+' '+sqName(t);
-        if(p.t==='b') detail = ': '+PN[b[t].t]+' on '+sqName(t)+' vanished';
-        if(p.t==='r') detail = ': pawn launched to '+sqName(t);
+        if(p.t==='p'){ const d=C==='w'?8:-8; detail = ': pawns '+sqName(s)+' and '+sqName(t)+' march forward'+((b[s+d].promo||b[t+d].promo)?' and promote':''); }
+        if(p.t==='r') detail = ' on '+sqName(s);
         if(p.t==='q') detail = ' with '+PN[b[s].t]+' ('+sqName(s)+'↔'+sqName(t)+')';
-        if(p.t==='k') detail = ': '+PN[b[t].t]+' on '+sqName(t)+' is frozen';
         event = {kind:'skill', text: head+detail+'!'};
         pub(event.text);
-        if(p.t==='r') last={from:catapultFront(st0.board,s),to:t,color:C};
+        if(p.t==='p'){ const d=C==='w'?8:-8; last={from:s+d,to:t+d,color:C}; }
         if(p.t==='q') last={from:s,to:t,color:C};
       }
     }
@@ -481,7 +514,7 @@ function act(st0, action){
   // An invisible piece that gives check is revealed.
   const ek = kingSq(b,E);
   for(let x=0;x<64;x++){ const pc=b[x]; if(pc&&pc.c===C&&active(pc.invis,q+1)&&pieceTargets(b,x,q+2,true).some(m=>m.to===ek)){ reveal(b,x); pub(CN[C]+'’s invisible '+PN[pc.t]+' on '+sqName(x)+' gives check and is revealed!'); } }
-  st.board = b; st.last = last;
+  st.board = b; st.last = last; st.quickUsed = false;
   st.ply = q+1; st.turn = E; st.energy[E] = Math.min(MAX_E, st.energy[E]+1); st.seq++;
   const inChk = inCheck(viewBoard(st,E),E,st.ply+1);
   if(!hasAnyAction(st,E)){
@@ -503,6 +536,95 @@ function resign(st0, color){
   st.lastLogs = [{text:CN[color]+' resigned.'}]; st.log = st.log.concat(st.lastLogs); return st;
 }
 // ENGINE-END
+
+// PIECES-START
+// Original medieval fantasy piece set, drawn as SVG. viewBox 0 0 100 100.
+const PAL = {
+  w:{g:'url(#gW)', sh:'#b8a275', tr:'#d6a21e', ln:'#2b2114', dk:'#3d2a17', jw:'#c0392b', bd:'#f6f2e8', orb:'#8fe3ff', mt:'#c9ccd3'},
+  b:{g:'url(#gB)', sh:'#2a2530', tr:'#c0392b', ln:'#08070a', dk:'#120f15', jw:'#e0b84a', bd:'#9d96a8', orb:'#c77dff', mt:'#6c6877'}
+};
+const PIECE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbf2"/><stop offset=".55" stop-color="#efe3c6"/><stop offset="1" stop-color="#c9b68a"/></linearGradient>
+<linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a6175"/><stop offset=".5" stop-color="#3b3443"/><stop offset="1" stop-color="#1c1822"/></linearGradient>
+<radialGradient id="gOrbW"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#8fe3ff"/><stop offset="1" stop-color="#2f8fc4"/></radialGradient>
+<radialGradient id="gOrbB"><stop offset="0" stop-color="#ffe9ff"/><stop offset=".5" stop-color="#c77dff"/><stop offset="1" stop-color="#6a1fb0"/></radialGradient>
+</defs></svg>`;
+
+function pieceSVG(t, c){
+  const P = PAL[c], L = `stroke="${P.ln}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
+  const orb = c==='w' ? 'url(#gOrbW)' : 'url(#gOrbB)';
+  const base = `<ellipse cx="50" cy="93" rx="28" ry="3.5" fill="#000" opacity=".28"/>
+    <path d="M23 91 Q23 84 30 83 L70 83 Q77 84 77 91 Z" fill="${P.sh}" ${L}/>
+    <path d="M25 88 L75 88" stroke="${P.tr}" stroke-width="2.2"/>
+    <ellipse cx="50" cy="82.5" rx="25" ry="4" fill="${P.g}" ${L}/>`;
+  let body = '';
+  switch(t){
+    case 'k': body = `
+      <path d="M35 45 Q50 38 65 45 L73 81 L27 81 Z" fill="${P.g}" ${L}/>
+      <path d="M46 48 L54 48 L57.5 81 L42.5 81 Z" fill="${P.tr}" ${L}/>
+      <path d="M31.7 61 L68.3 61 L69.1 65.5 L30.9 65.5 Z" fill="${P.sh}" ${L}/>
+      <rect x="47" y="60" width="6" height="7" rx="1" fill="${P.tr}" ${L}/>
+      <path d="M36 45.5 Q50 52 64 45.5 Q61 39 50 39 Q39 39 36 45.5 Z" fill="${P.bd}" ${L}/>
+      <circle cx="50" cy="31" r="7.5" fill="${P.g}" ${L}/>
+      <path d="M41 28 L39.5 15.5 L45 20.5 L50 11 L55 20.5 L60.5 15.5 L59 28 Z" fill="${P.tr}" ${L}/>
+      <circle cx="50" cy="22.5" r="2" fill="${P.jw}"/>
+      <path d="M48.5 2.5 h3 v3.2 h3.2 v3 h-3.2 v3.6 h-3 v-3.6 h-3.2 v-3 h3.2 Z" fill="${P.tr}" ${L} stroke-width="1.6"/>`; break;
+    case 'q': body = `
+      <path d="M41 33 Q40 21 50 21 Q60 21 59 33 L62 47 L38 47 Z" fill="${P.sh}" ${L}/>
+      <path d="M40 47 Q50 42 60 47 L74 81 L26 81 Z" fill="${P.g}" ${L}/>
+      <path d="M33 73 Q50 78 67 73" fill="none" stroke="${P.tr}" stroke-width="3"/>
+      <path d="M44 47.5 L50 59 L56 47.5" fill="none" stroke="${P.tr}" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="50" cy="61" r="2.2" fill="${P.jw}"/>
+      <circle cx="50" cy="34" r="6.8" fill="${P.g}" ${L}/>
+      <path d="M42.5 29 L40.5 17 L46 22.5 L50 12.5 L54 22.5 L59.5 17 L57.5 29 Z" fill="${P.tr}" ${L}/>
+      <circle cx="40.5" cy="16" r="2" fill="${P.jw}" ${L} stroke-width="1.2"/>
+      <circle cx="50" cy="11.5" r="2.2" fill="${P.jw}" ${L} stroke-width="1.2"/>
+      <circle cx="59.5" cy="16" r="2" fill="${P.jw}" ${L} stroke-width="1.2"/>`; break;
+    case 'b': body = `
+      <rect x="67" y="20" width="4" height="62" rx="2" fill="${P.dk}" ${L} stroke-width="1.8"/>
+      <circle cx="69" cy="15" r="5.5" fill="${orb}" ${L} stroke-width="1.8"/>
+      <path d="M40 49 Q50 44 60 49 L67 81 L33 81 Z" fill="${P.g}" ${L}/>
+      <path d="M40.5 53 L60 72 L58 76 L38.5 57 Z" fill="${P.tr}" ${L} stroke-width="1.8"/>
+      <circle cx="50" cy="38" r="5.8" fill="${P.g}" ${L}/>
+      <path d="M43.5 40 Q50 61 56.5 40 Q50 44 43.5 40 Z" fill="${P.bd}" ${L} stroke-width="1.8"/>
+      <ellipse cx="50" cy="33" rx="15" ry="3.4" fill="${P.g}" ${L}/>
+      <path d="M40 33 Q46 24 48.5 15 Q50 7 58 3.5 Q54 11 55.5 19 Q57 26 60 33 Z" fill="${P.g}" ${L}/>
+      <path d="M41.5 30 Q50 27.5 58.5 30" fill="none" stroke="${P.tr}" stroke-width="3"/>
+      <path d="M51 18 l1 2.2 2.4.2-1.8 1.6.6 2.4-2.2-1.3-2.2 1.3.6-2.4-1.8-1.6 2.4-.2Z" fill="${P.tr}"/>`; break;
+    case 'r': body = `
+      <path d="M33 81 L35.5 41 L64.5 41 L67 81 Z" fill="${P.g}" ${L}/>
+      <path d="M28.5 41 L28.5 24 L36 24 L36 30.5 L44 30.5 L44 24 L56 24 L56 30.5 L64 30.5 L64 24 L71.5 24 L71.5 41 Z" fill="${P.g}" ${L}/>
+      <path d="M30 41 L70 41" stroke="${P.ln}" stroke-width="2.4"/>
+      <path d="M37 51 H45 M55 51 H63 M36.5 62 H42 M58 62 H63.5 M40 56.5 H48 M52 56.5 H60" stroke="${P.sh}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M43 81 L43 70 Q50 61 57 70 L57 81 Z" fill="${P.dk}" ${L}/>
+      <path d="M50 64.5 L50 81" stroke="${P.tr}" stroke-width="1.5"/>
+      <rect x="47.5" y="45" width="5" height="9" rx="2.5" fill="${P.dk}" ${L} stroke-width="1.6"/>
+      <path d="M50 24 L50 7" stroke="${P.ln}" stroke-width="2.2"/>
+      <path d="M51 7 L64 10.5 L51 15 Z" fill="${P.tr}" ${L} stroke-width="1.6"/>`; break;
+    case 'n': body = `
+      <path d="M63 81 L65.5 66 Q72 52 68.5 39 Q65 27 54.5 21.5 Q51 19.5 47 20.5 Q38 21.5 32 29 L23.5 40.5 Q19.5 47 24.5 51 Q29 53.5 34 50.5 L40.5 47.5 Q45 46.5 47.5 50 Q44 60 37.5 70 L34.5 81 Z" fill="${P.g}" ${L}/>
+      <path d="M55 21.5 Q66 27.5 69.5 39.5 Q73 53 67 66 L65.5 81 L60 81 Q63.5 66 64.5 52 Q64 36 52.5 26.5 Z" fill="${P.tr}" ${L} stroke-width="2"/>
+      <path d="M52.5 21 Q55 11 62 10 Q60 15 57.5 22.5 Z" fill="${P.tr}" ${L} stroke-width="1.8"/>
+      <path d="M47.5 21 L49.5 12.5 L53 20" fill="${P.g}" ${L} stroke-width="1.8"/>
+      <path d="M47.5 22.5 Q38.5 24 33 31.5 L28 39 L35 41.5 Q40.5 32 50.5 27.5 Z" fill="${P.mt}" ${L} stroke-width="1.8"/>
+      <circle cx="44" cy="33" r="2.2" fill="${P.ln}"/>
+      <circle cx="26.5" cy="46" r="1.6" fill="${P.ln}"/>
+      <path d="M36 56 Q44 62 52 58" fill="none" stroke="${P.tr}" stroke-width="2.5"/>`; break;
+    case 'p': body = `
+      <rect x="59" y="35" width="3" height="47" rx="1.5" fill="${P.dk}" ${L} stroke-width="1.6"/>
+      <path d="M60.5 25 L64 36 L57 36 Z" fill="${P.mt}" ${L} stroke-width="1.8"/>
+      <path d="M41 59 Q50 54 59 59 L64 81 L36 81 Z" fill="${P.g}" ${L}/>
+      <path d="M38.5 69 L61.5 69" stroke="${P.sh}" stroke-width="2.5"/>
+      <circle cx="50" cy="47" r="8" fill="${P.g}" ${L}/>
+      <path d="M41.5 47 Q41 36.5 50 35.5 Q59 36.5 58.5 47 Z" fill="${P.mt}" ${L}/>
+      <rect x="49" y="45" width="2" height="7" rx="1" fill="${P.mt}" ${L} stroke-width="1.2"/>
+      <circle cx="43" cy="68" r="9.5" fill="${P.tr}" ${L}/>
+      <circle cx="43" cy="68" r="5.5" fill="none" stroke="${P.ln}" stroke-width="1.2" opacity=".6"/>
+      <circle cx="43" cy="68" r="2.4" fill="${P.mt}" ${L} stroke-width="1.2"/>`; break;
+  }
+  return `<svg class="pcsvg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${base}${body}</svg>`;
+}
+// PIECES-END
 
 /* ====================== APP ====================== */
 const $ = id => document.getElementById(id);
@@ -571,7 +693,7 @@ function render(){
     if((i>>3)===7){ const c=document.createElement('span'); c.className='coord f'; c.textContent='abcdefgh'[f]; d.appendChild(c); }
     const p = view[s];
     if(p){
-      const pc=document.createElement('span'); pc.className='pc '+p.c; pc.textContent=GLYPH[p.t]+'︎';
+      const pc=document.createElement('span'); pc.className='pc '+p.c; pc.innerHTML=pieceSVG(p.t,p.c);
       if(active(p.invis,disp.ply)) pc.classList.add('ghost');
       d.appendChild(pc);
       const bd=[]; if(active(p.shield,disp.ply)) bd.push('🛡'); if(active(p.snare,disp.ply)) bd.push('🕸');
@@ -592,8 +714,8 @@ function render(){
     st.innerHTML=''; const dv=document.createElement('div'); dv.className='result';
     dv.textContent = state.event ? state.event.text : 'Game over'; st.appendChild(dv);
   } else if(mode==='online' && !connected){ st.textContent = 'Opponent disconnected. Waiting for them to come back…'; }
-  else if(mode==='local'){ st.textContent = CN[state.turn]+' to move'+(chkSq>=0?' (in check!)':''); }
-  else st.textContent = myTurn() ? 'Your turn'+(chkSq>=0?' (you’re in check!)':'') : 'Waiting for '+(oppName||'opponent')+'…';
+  else if(mode==='local'){ st.textContent = CN[state.turn]+(state.quickUsed?': skill used, now make your move':' to move'+(chkSq>=0?' (in check!)':'')); }
+  else st.textContent = myTurn() ? (state.quickUsed ? 'Skill used! Now make your move.' : 'Your turn'+(chkSq>=0?' (you’re in check!)':'')) : 'Waiting for '+(oppName||'opponent')+'…';
   $('btnRematch').classList.toggle('hidden', !state.result);
   $('btnResign').classList.toggle('hidden', !!state.result);
   $('gameCodeLbl').textContent = mode==='online' ? 'Game code: '+code : 'Pass & play';
@@ -631,6 +753,7 @@ function renderPanel(){
   const t1=document.createElement('b'); t1.textContent=PN[p.t]+' — '; h.appendChild(t1);
   const t2=document.createElement('span'); t2.className='skillname'; t2.textContent=sk.name; h.appendChild(t2);
   const t3=document.createElement('span'); t3.className='cost'; t3.textContent='⚡'+sk.cost; h.appendChild(t3);
+  const t4=document.createElement('span'); t4.className='kind '+(sk.quick?'free':'turn'); t4.textContent=sk.quick?'Free action':'Uses your turn'; h.appendChild(t4);
   el.appendChild(h);
   const ds=document.createElement('div'); ds.className='muted'; ds.style.margin='6px 0'; ds.textContent=sk.desc; el.appendChild(ds);
   const row=document.createElement('div'); row.className='row';
@@ -818,9 +941,11 @@ function buildRules(){
   const el=$('skillList'); el.innerHTML='';
   for(const t of ['p','n','b','r','q','k']){
     const sk=SKILLS[t], p=document.createElement('p');
-    const g=document.createElement('b'); g.textContent=GLYPH[t]+'︎ '+PN[t]+': '; p.appendChild(g);
+    const ic=document.createElement('span'); ic.className='ruleicon'; ic.innerHTML=pieceSVG(t,'w'); p.appendChild(ic);
+    const g=document.createElement('b'); g.textContent=PN[t]+': '; p.appendChild(g);
     const n=document.createElement('span'); n.className='skillname'; n.textContent=sk.name; p.appendChild(n);
     const c=document.createElement('span'); c.className='cost'; c.textContent='⚡'+sk.cost; p.appendChild(c);
+    const k=document.createElement('span'); k.className='kind '+(sk.quick?'free':'turn'); k.textContent=sk.quick?'Free action':'Uses your turn'; p.appendChild(k);
     p.appendChild(document.createElement('br')); p.appendChild(document.createTextNode(sk.desc));
     el.appendChild(p);
   }
@@ -851,6 +976,8 @@ $('btnCloseRules').onclick=()=>$('rulesModal').classList.add('hidden');
 $('rulesModal').onclick=e=>{ if(e.target.id==='rulesModal') $('rulesModal').classList.add('hidden'); };
 window.addEventListener('hashchange', ()=>{ if(!mode) initLobby(); });
 
+document.body.insertAdjacentHTML('afterbegin', PIECE_DEFS);
+document.querySelectorAll('.logoIcon').forEach(e=>e.innerHTML=pieceSVG('n','w'));
 buildRules(); initLobby();
 // Arriving with a resumable session for this exact code: resume automatically.
 (function(){
