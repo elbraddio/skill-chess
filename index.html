@@ -232,7 +232,7 @@ const SK = {
   buddy:   {piece:'p', name:'Buddy System', cost:2, kind:'move', desc:"Link this pawn with one of your pawns right beside it, then both move 1 square forward together. Both squares ahead must be empty."},
   ensnare: {piece:'n', name:'Ensnare', cost:3, kind:'free', desc:"Pick an enemy piece a knight's jump away (not the king). For its next 2 turns it can move only 1 square and can't use skills. An ensnared knight can't move at all."},
   invis:   {piece:'b', name:'Invisibility', cost:5, kind:'free', desc:"Make one of your pieces within 2 squares (or the bishop itself) invisible to your opponent for their next 3 turns. It reappears early if it captures, gives check, or an enemy runs into it. Kings can't go invisible."},
-  ult:     {piece:'b', name:'Ultimate Sacrifice', cost:6, kind:'turn', desc:"Sacrifice any one of your pieces (not the king) to bring back one of your captured pieces. It returns to its starting square, or the closest open square on your back row."},
+  ult:     {piece:'b', name:'Ultimate Sacrifice', cost:6, kind:'turn', desc:"Sacrifice one of your pieces (not the king) to bring back one of your captured pieces. You can sacrifice a pawn only once per game; after that it has to be a knight, bishop, rook or queen. The piece returns to its starting square, or the closest open square on your back row."},
   fortress:{piece:'r', name:'Fortress', cost:3, kind:'turn', self:true, desc:"This rook and every one of your pieces touching it (all 8 squares around it) can't be captured for your opponent's next 2 turns."},
   catapult:{piece:'r', name:'Catapult', cost:3, kind:'turn', desc:"Fling whichever of your pieces is directly in front of this rook 2 to 5 squares forward, flying over anything in the way. It can land on an empty square or crush an enemy pawn, but not land on any other enemy piece. A pawn can't land on the last row."},
   swap:    {piece:'q', name:'Wife Swap', cost:4, kind:'turn', desc:"Trade places with any of your pieces, anywhere on the board. (A pawn can't end up on the first or last row.)"},
@@ -423,7 +423,9 @@ function skillOptions(st, color, s, id){
   else if(id==='invis'){ for(let t=0;t<64;t++){ const tp=v[t]; if(tp && tp.c===color && tp.t!=='k' && dist(s,t)<=2 && !active(tp.invis,q)) cand.push(t);} }
   else if(id==='ult'){
       if(!((st.captured && st.captured[color]) || []).length){ out.reason='None of your pieces have been captured yet.'; }
-      else for(let t=0;t<64;t++){ const tp=v[t]; if(tp && tp.c===color && tp.t!=='k' && reviveTypes(st,color,s,t).length) cand.push(t); } }
+      else { const pawnUsed = !!(st.ultPawnUsed && st.ultPawnUsed[color]);
+        for(let t=0;t<64;t++){ const tp=v[t]; if(tp && tp.c===color && tp.t!=='k' && !(pawnUsed && tp.t==='p') && reviveTypes(st,color,s,t).length) cand.push(t); }
+        if(!cand.length && pawnUsed) out.reason='You already sacrificed a pawn once. Now it has to be a knight, bishop, rook or queen.'; } }
   else if(id==='fortress') cand=[s];
   else if(id==='catapult'){ const fr=catapultFront(v,s);
       if(fr<0) out.reason='Needs one of your pieces directly in front of this rook.';
@@ -563,6 +565,7 @@ function act(st0, action){
           lost(victimPc); last={from:fr,to:t,color:C}; }
         if(id==='ult'){ const sac=before[t], rs=b.findIndex(x=>x && x.id===('r'+q+C));
           lost(sac); const i=st.captured[C].indexOf(action.revive); if(i>=0) st.captured[C].splice(i,1);
+          if(sac.t==='p'){ st.ultPawnUsed = st.ultPawnUsed || {w:false,b:false}; st.ultPawnUsed[C] = true; }
           detail = ': sacrificed '+PN[sac.t]+' on '+sqName(t)+' and brought back a '+PN[action.revive]+(rs>=0?' on '+sqName(rs):'');
           last={from:t,to:rs,color:C}; }
         event = {kind:'skill', text: head+detail+'!'};
@@ -835,7 +838,7 @@ function renderPanel(){
       }
       box.appendChild(row);
     } else {
-      tip.textContent = targetId==='ult' ? 'Tap the glowing piece you want to sacrifice.' : 'Tap a glowing purple square to target.';
+      tip.textContent = targetId==='ult' ? ('Tap the glowing piece you want to sacrifice.'+(state.ultPawnUsed && state.ultPawnUsed[myColor()] ? ' (Your one pawn sacrifice is used up.)' : '')) : 'Tap a glowing purple square to target.';
       box.appendChild(tip);
     }
     const cb=document.createElement('button'); cb.textContent='Cancel'; cb.onclick=()=>{targetId=null; ultTarget=null; render();}; box.appendChild(cb);
