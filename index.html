@@ -212,7 +212,7 @@ h1{font-size:28px;margin:8px 0 2px;letter-spacing:.5px}
     <ul>
       <li><b>Skills can get you out of check.</b> Royal Decree and Ensnare are free actions: freeze or trap the piece attacking your king, then make your move.</li>
       <li><b>Watch your opponent's energy bar.</b> At 4 their queen can Wife Swap, at 5 a piece can vanish, and at 6 they can bring back a captured queen.</li>
-      <li><b>Catapult</b> can fling a knight, bishop or even the queen deep into enemy territory, and crush whatever it lands on.</li>
+      <li><b>Catapult</b> can fling a knight, bishop or even the queen deep into enemy territory, and crush an enemy pawn where it lands.</li>
       <li><b>Invisibility + a move</b> in the same turn lets a piece vanish and slip into attack position before your opponent knows it's gone.</li>
       <li><b>Fortress</b> is great when your opponent is attacking: it protects the rook and everything touching it for two of their turns.</li>
     </ul>
@@ -234,7 +234,7 @@ const SK = {
   invis:   {piece:'b', name:'Invisibility', cost:5, kind:'free', desc:"Make one of your pieces within 2 squares (or the bishop itself) invisible to your opponent for their next 3 turns. It reappears early if it captures, gives check, or an enemy runs into it. Kings can't go invisible."},
   ult:     {piece:'b', name:'Ultimate Sacrifice', cost:6, kind:'turn', desc:"Sacrifice any one of your pieces (not the king) to bring back one of your captured pieces. It returns to its starting square, or the closest open square on your back row."},
   fortress:{piece:'r', name:'Fortress', cost:3, kind:'turn', self:true, desc:"This rook and every one of your pieces touching it (all 8 squares around it) can't be captured for your opponent's next 2 turns."},
-  catapult:{piece:'r', name:'Catapult', cost:3, kind:'turn', desc:"Fling whichever of your pieces is directly in front of this rook 2 to 5 squares forward, flying over anything in the way. Landing on an enemy piece (not the king) captures it. A pawn can't land on the last row."},
+  catapult:{piece:'r', name:'Catapult', cost:3, kind:'turn', desc:"Fling whichever of your pieces is directly in front of this rook 2 to 5 squares forward, flying over anything in the way. It can land on an empty square or crush an enemy pawn, but not land on any other enemy piece. A pawn can't land on the last row."},
   swap:    {piece:'q', name:'Wife Swap', cost:4, kind:'turn', desc:"Trade places with any of your pieces, anywhere on the board. (A pawn can't end up on the first or last row.)"},
   decree:  {piece:'k', name:'Royal Decree', cost:3, kind:'free', desc:"Freeze an enemy piece (not the king) within 2 squares of your king. It can't move or use skills on its next turn."}
 };
@@ -430,7 +430,7 @@ function skillOptions(st, color, s, id){
       else { const m=v[fr], dir=color==='w'?1:-1, last=color==='w'?7:0;
         for(let k=2;k<=5;k++){ const r2=rk(fr)+dir*k; if(r2<0||r2>7) break; if(m.t==='p' && r2===last) continue;
           const t=sq(r2,fl(fr)), tp=v[t];
-          if(!tp || (tp.c!==color && tp.t!=='k' && !active(tp.shield,q))) cand.push(t); } } }
+          if(!tp || (tp.c!==color && tp.t==='p' && !active(tp.shield,q))) cand.push(t); } } }
   else if(id==='swap'){ for(let t=0;t<64;t++){ const tp=v[t]; if(!tp||tp.c!==color||t===s) continue;
       if(tp.t==='p' && (rk(s)===0||rk(s)===7)) continue; cand.push(t);} }
   else if(id==='decree'){ for(let t=0;t<64;t++){ const tp=v[t]; if(tp && tp.c!==color && tp.t!=='k' && dist(s,t)<=2) cand.push(t);} }
